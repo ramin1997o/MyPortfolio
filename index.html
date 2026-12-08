@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ramin Orujov — Product Designer</title>
+  <meta name="description" content="Ramin Orujov — Product Designer with 4+ years of experience building digital products across B2B, B2C, ERP, payment and aviation platforms.">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="canonical" href="https://example.com/">
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ramin Orujov — Product Designer">
+  <meta property="og:description" content="Designing products that feel simple and work beautifully.">
+  <meta property="og:image" content="assets/images/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter+Tight:wght@700&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,900&display=swap">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" as="image" href="assets/images/avatar.jpg">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page">
+    <main id="main" class="main">
+      <!-- Particle field behind the hero -->
+      <div class="hero-bg" data-mount="particles" aria-hidden="true"></div>
+
+      <section class="hero" aria-label="Intro">
+        <div class="hero__top">
+          <header class="profile" data-appear="from-top">
+            <div class="profile__avatar">
+              <img src="assets/images/avatar.jpg" width="48" height="48" alt="Ramin Orujov">
+              <span class="profile__status" aria-hidden="true"></span>
+            </div>
+            <div class="profile__text">
+              <p class="profile__name">Ramin Orujov</p>
+              <a class="profile__email" href="mailto:raminorujovv@gmail.com" target="_blank" rel="noopener">raminorujovv@gmail.com</a>
+            </div>
+          </header>
+
+          <nav class="hero__social" aria-label="Social links" data-appear="from-right" data-mount="social-rail"></nav>
+        </div>
+
+        <div class="hero__bottom">
+          <div class="hero__copy">
+            <h1 class="hero__title" data-split>I'm a Product Designer</h1>
+            <p class="hero__subtitle" data-split>I'm Ramin Orujov</p>
+          </div>
+          <div class="hero__actions">
+            <div class="hero__btn" data-mount="lets-talk"></div>
+            <div class="hero__btn" data-mount="download-cv"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--stats" aria-label="Key numbers">
+        <div class="section__inner" data-mount="stats"></div>
+      </section>
+
+      <section class="section" id="experience" aria-labelledby="experience-title">
+        <h2 class="section__title" id="experience-title">My Work Experience</h2>
+        <div class="section__full" data-mount="experience"></div>
+      </section>
+
+      <section class="section" id="work" aria-labelledby="work-title">
+        <h2 class="section__title" id="work-title">Just a few</h2>
+        <div class="section__full" data-mount="projects"></div>
+      </section>
+
+      <section class="section section--about" id="about" aria-label="About me">
+        <div class="section__full" data-mount="about"></div>
+      </section>
+
+      <section class="section--cta" id="contact" aria-label="Contact">
+        <div class="section__full" data-mount="cta"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__group">
+        <p class="footer__label">Last updated</p>
+        <p class="footer__value">9/9/26</p>
+      </div>
+      <div class="footer__group footer__group--end">
+        <p class="footer__label">Made by</p>
+        <p class="footer__value">Ramin Orujov</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Custom cursor layer -->
+  <div data-mount="cursor" aria-hidden="true"></div>
+
+  <script src="js/vendor/lenis.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
