@@ -42,8 +42,7 @@ portfolio/
 
 **CV:** öz CV faylınızı `assets/Ramin-Orujov-CV.pdf` adı ilə qoyun ("Download CV" düyməsi ona baxır).
 
-**Domen:** `index.html`-də `<link rel="canonical" href="https://example.com/">` sətrində `example.com` əvəzinə öz domeninizi yazın.
-Sosial şəbəkələrdə paylaşımda şəklin çıxması üçün `og:image` dəyərini də tam URL ilə yazmaq yaxşıdır: `https://domeniniz.com/assets/images/og-image.png`.
+**Domen:** Domen `raminux.com` olaraq qurulub: `index.html` (canonical, og:url, og:image), `CNAME`, `robots.txt`, `sitemap.xml`.
 
 ## Lokal baxış
 
