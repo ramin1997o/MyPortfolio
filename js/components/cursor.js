@@ -90,10 +90,10 @@ export function mountCursor(root, props = {}) {
       borderRadius: '50%',
       background: 'rgba(255,255,255,0.04)',
     });
-    if (glass) {
-      ringGlass.style.backdropFilter = 'blur(2px) saturate(1.6)';
-      ringGlass.style.webkitBackdropFilter = 'blur(2px) saturate(1.6)';
-    }
+    // Perf: the original used backdrop-filter: blur(2px) here. On a layer that moves
+    // every frame that forces the GPU to re-blur whatever is under the cursor on every
+    // frame; a 2px blur is barely visible, so a slightly stronger tint stands in for it.
+    if (glass) ringGlass.style.background = 'rgba(255,255,255,0.06)';
     const ringHoverFill = el('div', {
       position: 'absolute',
       inset: '0',

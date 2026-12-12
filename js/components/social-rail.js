@@ -215,8 +215,9 @@ function mountSocialButton(parent, kind, href, index, animate, p, uid) {
     borderRadius: '50%',
     backgroundColor: tint,
     backgroundImage: 'linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.08))',
-    backdropFilter: backdrop,
-    WebkitBackdropFilter: backdrop,
+    // Perf: inside the rail the backdrop is already blurred by the rail itself, so a second
+    // (nested) blur per button costs GPU time every frame for almost no visible change.
+    ...(p.rail ? {} : { backdropFilter: backdrop, WebkitBackdropFilter: backdrop }),
   });
   const fill = h('div', {}, {
     position: 'absolute',
@@ -283,8 +284,9 @@ function mountSocialButton(parent, kind, href, index, animate, p, uid) {
       borderRadius: 100,
       backgroundColor: tint,
       backgroundImage: 'linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04))',
-      backdropFilter: backdrop,
-      WebkitBackdropFilter: backdrop,
+      // Perf: blur is switched on only while the label is shown (see setHover).
+      backdropFilter: 'none',
+      WebkitBackdropFilter: 'none',
       boxShadow: `0 0 0 1px rgba(255,255,255,0.14), 0 6px 24px -8px color-mix(in srgb, ${neonB} 60%, transparent)`,
       ...labelFont,
     });
@@ -308,6 +310,7 @@ function mountSocialButton(parent, kind, href, index, animate, p, uid) {
     icon.style.filter = on ? 'drop-shadow(0 0 6px rgba(255,255,255,0.6))' : 'none';
     if (label) {
       label.style.opacity = on ? '1' : '0';
+      label.style.backdropFilter = label.style.webkitBackdropFilter = on ? backdrop : 'none';
       label.style.transform = `translateY(-50%) translateX(${on ? 0 : labelSide === 'left' ? 10 : -10}px)`;
     }
   };

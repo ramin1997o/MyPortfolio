@@ -80,10 +80,24 @@ export function mountParticles(root, props = {}) {
     pointerEvents: 'none',
     zIndex: '0',
   });
-  if (mask) {
-    canvas.style.webkitMaskImage = mask;
-    canvas.style.maskImage = mask;
-  }
+  // Perf: the original applied `mask` as a CSS mask-image. Because the canvas changes
+  // every frame, the browser had to re-composite the full-screen mask every frame too.
+  // The same fade is now erased into the canvas itself at the end of each frame.
+  void mask;
+  let fadeGradient = null;
+  const buildFade = () => {
+    fadeGradient = null;
+    const alphas = [1, 0.92, 0.74, 0.5, 0.28, 0.12, 0.04, 0];
+    const bottom = Math.max(0, Math.min(90, fadeBottom)) / 100;
+    const top = Math.max(0, Math.min(90, fadeTop)) / 100;
+    if (!bottom && !top) return;
+    const g = ctx.createLinearGradient(0, 0, 0, height);
+    if (top) alphas.forEach((a, i) => g.addColorStop(top * (1 - i / (alphas.length - 1)), `rgba(0,0,0,${1 - a})`));
+    g.addColorStop(top, 'rgba(0,0,0,0)');
+    g.addColorStop(1 - bottom, 'rgba(0,0,0,0)');
+    if (bottom) alphas.forEach((a, i) => g.addColorStop(1 - bottom + (bottom * i) / (alphas.length - 1), `rgba(0,0,0,${1 - a})`));
+    fadeGradient = g;
+  };
   root.appendChild(canvas);
 
   const ctx = canvas.getContext('2d', { alpha: true });
@@ -137,6 +151,7 @@ export function mountParticles(root, props = {}) {
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildFade();
     seedParticles();
   };
 
@@ -384,6 +399,14 @@ export function mountParticles(root, props = {}) {
       ctx.beginPath();
       ctx.arc(head.x, head.y, 16, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    if (fadeGradient) {
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = fadeGradient;
+      ctx.fillRect(0, height * (1 - Math.max(fadeBottom, 0) / 100) - 1, width, height);
+      if (fadeTop > 0) ctx.fillRect(0, 0, width, height * (fadeTop / 100) + 1);
     }
 
     ctx.globalAlpha = 1;
