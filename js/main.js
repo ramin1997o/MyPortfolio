@@ -12,7 +12,7 @@ const mailto = `mailto:${site.email}`;
 
 /** Component modules and the props each one is mounted with. */
 const components = [
-  { name: 'brand', load: () => import('./components/brand.js'), fn: 'mountBrand' },
+  { name: 'brand', load: () => import('./components/brand.js'), fn: 'mountBrand', afterSplash: true },
   { name: 'particles', load: () => import('./components/particles.js'), fn: 'mountParticles' },
   { name: 'cursor', load: () => import('./components/cursor.js'), fn: 'mountCursor', fineOnly: true },
   { name: 'social-rail', load: () => import('./components/social-rail.js'), fn: 'mountSocialRail' },
@@ -106,9 +106,33 @@ function initSmoothScroll() {
   });
 }
 
-async function mountComponents() {
+/**
+ * Resolves when the splash screen has finished its exit animation (or right away
+ * when there is no splash). A timeout guards against a missed animation event.
+ */
+function waitForSplash() {
+  const splash = document.querySelector('.splash');
+  if (!splash) return Promise.resolve();
+  document.documentElement.classList.add('is-splashing');
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      document.documentElement.classList.remove('is-splashing');
+      splash.remove();
+      resolve();
+    };
+    splash.addEventListener('animationend', (event) => {
+      if (event.target === splash) finish();
+    });
+    setTimeout(finish, 3500);
+  });
+}
+
+async function mountComponents(filter) {
   await Promise.all(
-    components.map(async ({ name, load, fn, props = {}, fineOnly }) => {
+    components.filter(filter).map(async ({ name, load, fn, props = {}, fineOnly }) => {
       const root = document.querySelector(`[data-mount="${name}"]`);
       if (!root) return;
       if (fineOnly && !hasFinePointer) return;
@@ -124,12 +148,21 @@ async function mountComponents() {
 }
 
 splitText();
-mountComponents();
+mountComponents((c) => !c.afterSplash);
 
 // Wait for fonts so the text animation does not reflow mid-way.
 const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-Promise.race([fontsReady, new Promise((r) => setTimeout(r, 800))]).then(() => {
+const splashDone = waitForSplash();
+
+// Start the hero entrance as the curtain lifts, and the rest once it is gone.
+const SPLASH_REVEAL_AT = 2400; // ms — matches the curtain timing in styles.css
+const revealAt = document.querySelector('.splash') && !prefersReducedMotion ? SPLASH_REVEAL_AT : 0;
+Promise.all([
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 800))]),
+  new Promise((r) => setTimeout(r, revealAt)),
+]).then(() => {
   requestAnimationFrame(() => document.body.classList.add('is-ready'));
+  mountComponents((c) => c.afterSplash);
 });
 
-window.addEventListener('load', initSmoothScroll);
+splashDone.then(initSmoothScroll);

@@ -37,6 +37,7 @@ portfolio/
 | Layihələr (şəkil, link)      | `js/components/projects.js` → default `items`    |
 | "What I do" xidmətləri      | `js/components/services.js` → default `items`    |
 | Ad, vəzifə (header)          | `js/components/brand.js` → defaults              |
+| Splash screen (loqo, yazı, müddət) | `index.html` → `.splash`, `css/styles.css` → "Splash screen" bölməsi |
 | Sosial linklər, telefon      | `js/components/social-rail.js` → defaults        |
 
 **CV:** öz CV faylınızı `assets/Ramin-Orujov-CV.pdf` adı ilə qoyun ("Download CV" düyməsi ona baxır).

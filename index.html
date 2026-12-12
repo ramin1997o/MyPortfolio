@@ -27,6 +27,28 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Splash screen: pure HTML/CSS so it shows instantly and always dismisses itself,
+       even if JavaScript fails. main.js waits for it before starting the hero. -->
+  <div class="splash" aria-hidden="true">
+    <div class="splash__glow"></div>
+    <div class="splash__content">
+      <svg class="splash__mark" viewBox="3 8 41.5 24.5" fill="none">
+        <defs>
+          <linearGradient id="splash-dot" x1="39.4" y1="28" x2="43.8" y2="32.4" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2F7BFF"/>
+            <stop offset="1" stop-color="#9B5CFF"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(2.2 0) skewX(-6)">
+          <path class="splash__stroke" pathLength="1" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+            d="M6 31 C8 29.2 9.6 25 10.2 20 C10.8 15 10.8 12.4 10.6 10.4 C15.6 8.6 21.6 9.6 21.2 14.4 C20.8 18.4 15.8 20.2 11.4 19.8 C15 21.6 17.4 27 20.6 29.6 C22.4 31 24.6 30.6 25.6 28.6 C24.6 23.4 27.2 19.4 31 19.6 C34.6 19.8 36 23.4 35.2 26.4 C34.4 29.4 31.4 31.2 28.8 30.4 C26.4 29.6 26 26.4 27.6 24 C29.6 21 33.6 21.4 38.6 19.8"/>
+        </g>
+        <circle class="splash__dot" cx="41.6" cy="30.2" r="2.2" fill="url(#splash-dot)"/>
+      </svg>
+      <p class="splash__caption">Ramin Orujov — Product Designer</p>
+    </div>
+  </div>
+
   <a class="skip-link" href="#main">Skip to content</a>
 
   <div class="page">

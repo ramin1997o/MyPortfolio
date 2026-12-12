@@ -76,6 +76,79 @@ a { color: inherit; }
 }
 .skip-link:focus { top: 16px; }
 
+/* ---------- Splash screen ----------
+   Timeline: logo writes (0.2s → 1.5s) · dot pops (1.4s) · caption (1.3s)
+   · exit at 2.15s: content lifts away, curtain slides up (done ≈ 3s). */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  pointer-events: none;
+  animation: splash-curtain .85s cubic-bezier(.76, 0, .24, 1) 2.15s both;
+}
+.splash__glow {
+  position: absolute;
+  width: min(70vmin, 560px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(47, 123, 255, .22), rgba(155, 92, 255, .12) 45%, transparent);
+  filter: blur(20px);
+  opacity: 0;
+  animation: splash-glow 1.6s ease .1s both;
+}
+.splash__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  animation: splash-lift .7s cubic-bezier(.64, 0, .78, 0) 2.15s both;
+}
+.splash__mark {
+  width: clamp(120px, 18vw, 180px);
+  height: auto;
+  overflow: visible;
+}
+.splash__stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: splash-write 1.3s cubic-bezier(.45, .05, .35, 1) .2s forwards;
+}
+.splash__dot {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: splash-dot .52s cubic-bezier(.34, 1.56, .64, 1) 1.4s both;
+}
+.splash__caption {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: .08em;
+  color: var(--muted-2);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: splash-caption .8s cubic-bezier(.22, 1, .36, 1) 1.3s both;
+}
+
+@keyframes splash-write { to { stroke-dashoffset: 0; } }
+@keyframes splash-dot {
+  0%   { opacity: 0; transform: translateY(-5px) scale(0); }
+  60%  { opacity: 1; transform: translateY(.6px) scale(1.25); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes splash-glow { to { opacity: 1; } }
+@keyframes splash-caption { to { opacity: 1; transform: none; } }
+@keyframes splash-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
+@keyframes splash-curtain {
+  to { transform: translateY(-100%); visibility: hidden; }
+}
+
+html.is-splashing { overflow: hidden; }
+
 /* ---------- Layout ---------- */
 .page {
   display: flex;
@@ -293,6 +366,12 @@ a { color: inherit; }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  /* Splash: no writing or sliding, just a short fade. */
+  .splash { animation: splash-fade .4s ease .8s both; }
+  .splash *,
+  .splash__stroke { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+  @keyframes splash-fade { to { opacity: 0; visibility: hidden; } }
+
   .split-char,
   [data-appear] {
     transition: none !important;
