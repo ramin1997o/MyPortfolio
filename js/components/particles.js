@@ -132,7 +132,8 @@ export function mountParticles(root, props = {}) {
     if (rect.width === 0 || rect.height === 0) return;
     width = rect.width;
     height = rect.height;
-    dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 2);
+    // Perf: the dots are tiny, so 1.5x is visually indistinguishable from 2x at ~44% fewer pixels.
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -143,11 +144,24 @@ export function mountParticles(root, props = {}) {
   resizeObserver.observe(canvas);
   resize();
 
+  // Perf: fully stop the loop while the hero is off screen or the tab is hidden.
+  const syncLoop = () => {
+    const shouldRun = running && visible && !document.hidden;
+    if (shouldRun && !rafId) rafId = requestAnimationFrame(frame);
+    if (!shouldRun && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
   const intersectionObserver = new IntersectionObserver(
-    (entries) => { visible = entries[0]?.isIntersecting ?? true; },
+    (entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+      syncLoop();
+    },
     { threshold: 0 }
   );
   intersectionObserver.observe(canvas);
+  document.addEventListener('visibilitychange', syncLoop);
 
   const updatePointer = (clientX, clientY, type) => {
     const rect = canvas.getBoundingClientRect();
@@ -205,9 +219,10 @@ export function mountParticles(root, props = {}) {
   };
 
   const frame = () => {
-    if (!running) return;
+    rafId = 0;
+    if (!running || !visible || document.hidden) return;
     rafId = requestAnimationFrame(frame);
-    if (!visible || width === 0) return;
+    if (width === 0) return;
 
     const now = performance.now();
     let targetX = head.x;
@@ -278,7 +293,12 @@ export function mountParticles(root, props = {}) {
       ctx.drawImage(sprites[p.sprite], p.x - r, p.y - r, r * 2, r * 2);
     }
 
-    // Particles.
+    // Particles. Perf: "cold" particles share one alpha per colour, so they are
+    // collected into one path per colour and filled with two calls instead of
+    // thousands. Heated particles keep their individual alpha and glow.
+    const coldAlpha = Math.min(1, 0.16 * intensity);
+    const coldA = new Path2D();
+    const coldB = new Path2D();
     for (const p of particles) {
       p.phase += 0.008;
       const dx = p.x - head.x;
@@ -313,6 +333,12 @@ export function mountParticles(root, props = {}) {
       p.x += p.vx;
       p.y += p.vy;
 
+      if (heat <= 0.002) {
+        const path = p.seed > 0.5 ? coldA : coldB;
+        path.moveTo(p.x + p.size, p.y);
+        path.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        continue;
+      }
       const alpha = Math.min(1, (0.16 + heat * 1.05) * intensity);
       const size = p.size + heat * 1.4;
       ctx.fillStyle = p.seed > 0.5 ? colorA : colorB;
@@ -327,6 +353,12 @@ export function mountParticles(root, props = {}) {
         ctx.fill();
       }
     }
+
+    ctx.globalAlpha = coldAlpha;
+    ctx.fillStyle = colorA;
+    ctx.fill(coldA);
+    ctx.fillStyle = colorB;
+    ctx.fill(coldB);
 
     // Halo + bright core at the head.
     if (infl > 0.01) {
@@ -358,11 +390,12 @@ export function mountParticles(root, props = {}) {
     ctx.globalCompositeOperation = 'source-over';
   };
 
-  rafId = requestAnimationFrame(frame);
+  syncLoop();
 
   return () => {
     running = false;
     cancelAnimationFrame(rafId);
+    document.removeEventListener('visibilitychange', syncLoop);
     resizeObserver.disconnect();
     intersectionObserver.disconnect();
     window.removeEventListener('pointermove', onPointerMove);

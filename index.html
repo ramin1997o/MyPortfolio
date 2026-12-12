@@ -18,10 +18,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter+Tight:ital,wght@0,700;1,700&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,900&display=swap">
+  <!-- Fonts (self-hosted). Preload the ones visible above the fold. -->
+  <link rel="preload" href="assets/fonts/inter-tight-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-display-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
 
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -77,7 +78,7 @@
     <footer class="footer">
       <div class="footer__group">
         <p class="footer__label">Last updated</p>
-        <p class="footer__value">9/9/26</p>
+        <p class="footer__value">12/12/26</p>
       </div>
       <div class="footer__group footer__group--end">
         <p class="footer__label">Made by</p>

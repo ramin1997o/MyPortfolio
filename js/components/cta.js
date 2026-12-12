@@ -616,6 +616,17 @@ export function mountCta(root, props = {}) {
     revealIO.observe(container);
   }
 
+  // Perf: the blurred orbs animate forever; only run them while the panel is on screen.
+  let orbsIO = null;
+  if (orbsEl) {
+    const setOrbsPlaying = (on) => {
+      for (const orb of orbsEl.children) orb.style.animationPlayState = on ? "running" : "paused";
+    };
+    setOrbsPlaying(false);
+    orbsIO = new IntersectionObserver((entries) => setOrbsPlaying(!!entries[0]?.isIntersecting));
+    orbsIO.observe(container);
+  }
+
   /* Effect 2: spotlight, magnetic button, neon trail + dust */
   const ctx = canvas.getContext("2d");
   let alive = true;
@@ -905,6 +916,7 @@ export function mountCta(root, props = {}) {
     canvasRO.disconnect();
     scaleRO.disconnect();
     revealIO?.disconnect();
+    orbsIO?.disconnect();
     mqPhone.removeEventListener("change", applyPadding);
     mqTablet.removeEventListener("change", applyPadding);
     container.removeEventListener("pointerenter", onEnter);

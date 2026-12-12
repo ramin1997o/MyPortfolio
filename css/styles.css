@@ -13,7 +13,8 @@
   --online: #00ff9d;
 
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-display: "Inter Display", "Inter", system-ui, sans-serif;
+  --font-hero: "Inter Tight", "Inter", system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --gutter: 24px;
@@ -41,15 +42,13 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  /* "Inter" uses the text cut; "Inter Display" elements below opt into opsz 32 */
-  font-optical-sizing: none;
 }
 
-/* Elements that use "Inter Display" in the original design */
+/* Elements set in "Inter Display" in the original design */
 .section__title,
 .footer__value,
 .hero__subtitle {
-  font-variation-settings: "opsz" 32;
+  font-family: var(--font-display);
 }
 
 img { display: block; max-width: 100%; }
@@ -149,7 +148,7 @@ a { color: inherit; }
 
 .hero__title {
   max-width: 1060px;
-  font-family: var(--font-display);
+  font-family: var(--font-hero);
   font-size: 94px;
   font-weight: 700;
   line-height: 1.2;
@@ -221,7 +220,7 @@ a { color: inherit; }
   font-size: 48px;
   font-weight: 700;
   line-height: 1.4;
-  color: #fff;
+  color: var(--text);
 }
 
 .section--about { align-items: center; }
