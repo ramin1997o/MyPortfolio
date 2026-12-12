@@ -173,7 +173,8 @@ html.is-splashing { overflow: hidden; }
   top: 0;
   left: 0;
   right: 0;
-  height: 100vh;
+  /* Covers the whole hero (main.js keeps --hero-bg-h in sync); viewport height as fallback. */
+  height: var(--hero-bg-h, 100vh);
   z-index: 1;
   pointer-events: none;
 }
@@ -185,8 +186,11 @@ html.is-splashing { overflow: hidden; }
   flex-direction: column;
   justify-content: space-between;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
+  /* At least one full screen; grows if the content needs more, so nothing below
+     (stats etc.) is ever overlapped — the rest appears on scroll. */
+  min-height: 100vh;
+  min-height: 100svh;
+  gap: 40px;
   padding: 0 var(--gutter) 96px;
 }
 
@@ -227,7 +231,6 @@ html.is-splashing { overflow: hidden; }
   line-height: 1.2;
   color: var(--text);
 }
-.hero__title em { font-style: italic; }
 .hero__subtitle {
   max-width: 1060px;
   font-size: 24px;
@@ -340,6 +343,16 @@ html.is-splashing { overflow: hidden; }
   .section--stats .section__inner { padding: 0 var(--gutter); }
 }
 
+/* ---------- Short screens (laptops, landscape tablets) ----------
+   Keep the whole hero within one screen when the window is not very tall. */
+@media (min-width: 810px) and (max-height: 759.98px) {
+  .hero { gap: 24px; padding-bottom: 32px; }
+  .hero__bottom { gap: 24px; }
+  .hero__copy { gap: 16px; }
+  .hero__title { font-size: clamp(52px, 10.4svh, 94px); }
+  .hero__subtitle { font-size: 20px; }
+}
+
 /* ---------- Phone ---------- */
 @media (max-width: 809.98px) {
   :root { --gutter: 16px; }
@@ -347,12 +360,16 @@ html.is-splashing { overflow: hidden; }
   .main { padding-top: 16px; }
 
   .hero {
-    height: 90vh;
-    height: 90svh;
+    /* main has 16px top padding on phones; keep the hero exactly one screen tall. */
+    min-height: calc(100vh - 16px);
+    min-height: calc(100svh - 16px);
+    gap: 32px;
     padding: 0 16px 32px;
   }
   .hero__bottom { align-items: center; gap: 24px; }
-  .hero__title { font-size: 50px; }
+  .hero__copy { gap: 16px; }
+  /* Scales with screen height so the whole hero fits on one screen. */
+  .hero__title { font-size: clamp(36px, 5.6svh, 50px); }
   .hero__subtitle { font-size: 18px; line-height: 1.4; }
   .hero__actions { flex-direction: column; gap: 12px; }
   .hero__btn { width: 100%; }

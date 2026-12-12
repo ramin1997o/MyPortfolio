@@ -10,23 +10,34 @@ const site = {
 
 const mailto = `mailto:${site.email}`;
 
+// Phones and short screens (e.g. 1366×768 laptops) get a more compact hero so it fits
+// on one screen; tall desktop screens keep the original sizes. Matches styles.css.
+const isPhone = window.matchMedia('(max-width: 809.98px)').matches;
+const isShortScreen = window.innerHeight < 760;
+const socialRailProps = isPhone && window.innerHeight < 720
+  ? { size: 36, iconSize: 16, gap: 8 }
+  : isPhone || isShortScreen
+    ? { size: 40, iconSize: 18, gap: 10 }
+    : {};
+const heroButtonPadding = isPhone || isShortScreen ? { padding: '20px 50px' } : {};
+
 /** Component modules and the props each one is mounted with. */
 const components = [
   { name: 'brand', load: () => import('./components/brand.js'), fn: 'mountBrand', afterSplash: true },
   { name: 'particles', load: () => import('./components/particles.js'), fn: 'mountParticles' },
   { name: 'cursor', load: () => import('./components/cursor.js'), fn: 'mountCursor', fineOnly: true },
-  { name: 'social-rail', load: () => import('./components/social-rail.js'), fn: 'mountSocialRail' },
+  { name: 'social-rail', load: () => import('./components/social-rail.js'), fn: 'mountSocialRail', props: socialRailProps },
   {
     name: 'lets-talk',
     load: () => import('./components/gradient-button.js'),
     fn: 'mountGradientButton',
-    props: { label: "Let's Talk", link: mailto },
+    props: { label: "Let's Talk", link: mailto, ...heroButtonPadding },
   },
   {
     name: 'download-cv',
     load: () => import('./components/glass-button.js'),
     fn: 'mountGlassButton',
-    props: { label: 'Download CV', link: site.cvUrl, download: true },
+    props: { label: 'Download CV', link: site.cvUrl, download: true, ...heroButtonPadding },
   },
   { name: 'stats', load: () => import('./components/stats.js'), fn: 'mountStats' },
   { name: 'experience', load: () => import('./components/experience.js'), fn: 'mountExperience' },
@@ -147,7 +158,21 @@ async function mountComponents(filter) {
   );
 }
 
+/** Keep the particle background exactly as tall as the hero (it can grow on small screens). */
+function syncHeroBackground() {
+  const hero = document.querySelector('.hero');
+  const bg = document.querySelector('.hero-bg');
+  if (!hero || !bg) return;
+  const update = () => {
+    const height = hero.offsetTop + hero.offsetHeight;
+    document.documentElement.style.setProperty('--hero-bg-h', `${height}px`);
+  };
+  update();
+  new ResizeObserver(update).observe(hero);
+}
+
 splitText();
+syncHeroBackground();
 mountComponents((c) => !c.afterSplash);
 
 // Wait for fonts so the text animation does not reflow mid-way.
