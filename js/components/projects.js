@@ -3,7 +3,9 @@
  * Responsive CSS grid of 16:9 glass cards: image (or gradient-orb placeholder),
  * glass caption bar with title/subtitle + arrow, scroll-in reveal, and a
  * per-card canvas layer for hover zoom/tilt, jelly border wobble, neon trail
- * and dust particles.
+ * and dust particles. An optional header (eyebrow with neon dot + heading whose
+ * *starred* words get a neon gradient) sits above the grid, scales with width
+ * and fades in on scroll.
  *
  * Usage: const cleanup = mountProjects(document.getElementById('projects'), props)
  */
@@ -26,7 +28,22 @@ const DEFAULT_FONT = {
   lineHeight: '1em',
 };
 
+const HEADER_FONT = (size, weight, lineHeight) => ({
+  ...DEFAULT_FONT,
+  fontSize: size,
+  fontWeight: weight,
+  lineHeight,
+});
+
 const DEFAULTS = {
+  eyebrow: 'Selected Work',
+  heading: "Just a few products I've *designed* and helped *ship*.",
+  accent: true,
+  headerGap: 72,
+  eyebrowFont: HEADER_FONT('16px', 400, '1em'),
+  headingFont: HEADER_FONT('48px', 700, '1.4em'),
+  eyebrowColor: 'rgba(255, 255, 255, 0.55)',
+  headingColor: '#fff',
   items: [
     {
       title: 'Gnetaz.com',
@@ -35,13 +52,35 @@ const DEFAULTS = {
       image: 'assets/images/project-gnetaz.png',
     },
     {
-      title: 'Nebula Studio',
-      subtitle: 'Website · Branding',
+      title: 'Kadr360',
+      subtitle: 'Website · HR management system',
       link: 'https://kadr360.com/',
-      image: 'assets/images/project-nebula.png',
+      image: 'assets/images/project-kadr360.png',
     },
-    { title: 'Pulse Dashboard', subtitle: 'SaaS · Product design' },
-    { title: 'Orbit Commerce', subtitle: 'E-commerce · Web' },
+    {
+      title: 'Avankart Control Paneı',
+      subtitle: 'Control Paneı · B2B, B2C',
+      link: 'https://www.behance.net/gallery/232704839/Avankart-Control-Panel-(2025)',
+      image: 'assets/images/project-avankart-control.png',
+    },
+    {
+      title: 'Avankart People',
+      subtitle: 'Fintech · B2C',
+      link: 'https://www.behance.net/gallery/232704027/Avankart-People-(2025)',
+      image: 'assets/images/project-avankart-people.png',
+    },
+    {
+      title: 'Avankart Partner',
+      subtitle: 'QR system · B2B',
+      link: 'https://www.behance.net/gallery/232698707/Avankart-Partner-(2025)',
+      image: 'assets/images/project-avankart-partner.png',
+    },
+    {
+      title: 'AzerTechnology',
+      subtitle: 'IT Company',
+      link: 'https://azertechnology.az/',
+      image: 'assets/images/project-azertechnology.png',
+    },
   ],
   minWidth: 400,
   gap: 28,
@@ -72,7 +111,7 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const px = (v) => (typeof v === 'number' ? `${v}px` : v);
 const PX_KEYS = new Set([
   'inset', 'left', 'right', 'top', 'bottom', 'width', 'height', 'gap',
-  'borderRadius', 'padding', 'fontSize',
+  'borderRadius', 'padding', 'fontSize', 'columnGap', 'rowGap', 'paddingTop',
 ]);
 
 function el(tag, style = {}, attrs = {}) {
@@ -893,32 +932,196 @@ function createCard(project, index, animate, p) {
 
 // --- grid -------------------------------------------------------------------
 
+// --- header (eyebrow + heading) ----------------------------------------------
+
+const HEADER_WIDE_MIN = 900; // header goes two-column at this width
+const HEADER_BASE = 1200; // header type scales by width / 1200 ...
+const HEADER_MIN_SCALE = 0.74; // ... but never below this
+
+// "*word*" → accent-styled span.
+function accentText(parent, text, accentStyle) {
+  for (const part of (text || '').split(/(\*[^*]+\*)/g)) {
+    if (!part) continue;
+    const isAccent = part.startsWith('*') && part.endsWith('*') && part.length > 2;
+    const span = el('span', isAccent && accentStyle ? accentStyle : {});
+    span.textContent = isAccent ? part.slice(1, -1) : part;
+    parent.append(span);
+  }
+}
+
+function fontSizeOf(f, fallback) {
+  const v = f?.fontSize;
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? parseFloat(v) : fallback;
+  return isFinite(n) ? n : fallback;
+}
+
+function createHeader(p, animate) {
+  const { eyebrow, heading, accent, eyebrowFont, headingFont, eyebrowColor, headingColor, neonA, neonB } = p;
+  const reveal = (on, delay) => ({
+    opacity: on ? '1' : '0',
+    transform: on ? 'none' : 'translateY(18px)',
+    transition: animate ? `opacity 0.8s ease ${delay}s, transform 0.9s ${EASE} ${delay}s` : 'none',
+  });
+  const accentStyle = accent
+    ? {
+        backgroundImage: `linear-gradient(100deg, color-mix(in srgb, ${neonA} 50%, white), color-mix(in srgb, ${neonB} 55%, white))`,
+        WebkitBackgroundClip: 'text',
+        backgroundClip: 'text',
+        color: 'transparent',
+      }
+    : null;
+
+  const wrap = el('div', { display: 'grid', rowGap: 18, alignItems: 'end' });
+  let eyebrowEl = null;
+  if (eyebrow) {
+    eyebrowEl = el('div', {
+      ...eyebrowFont,
+      color: eyebrowColor,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 10,
+      margin: '0',
+    });
+    eyebrowEl.append(
+      el(
+        'span',
+        {
+          width: 6,
+          height: 6,
+          borderRadius: '50%',
+          background: `linear-gradient(135deg, ${neonA}, ${neonB})`,
+          boxShadow: `0 0 8px color-mix(in srgb, ${neonB} 70%, transparent)`,
+        },
+        { 'aria-hidden': 'true' }
+      ),
+      document.createTextNode(eyebrow)
+    );
+  }
+  const spacer = eyebrowEl ? null : el('div'); // keeps the heading in column 2 when wide
+  let headingEl = null;
+  if (heading) {
+    headingEl = el('h2', { ...headingFont, color: headingColor, margin: '0' });
+    accentText(headingEl, heading, accentStyle);
+  }
+
+  let width = HEADER_BASE;
+  let revealed = !animate;
+  function render() {
+    const wide = width >= HEADER_WIDE_MIN;
+    const k = Math.max(HEADER_MIN_SCALE, Math.min(1, width / HEADER_BASE));
+    setStyle(wrap, {
+      gridTemplateColumns: wide ? 'minmax(0, 5fr) minmax(0, 7fr)' : '1fr',
+      columnGap: 64 * k,
+    });
+    const kids = [eyebrowEl || (wide ? spacer : null), headingEl].filter(Boolean);
+    if (kids.length !== wrap.children.length || kids.some((c, i) => wrap.children[i] !== c)) {
+      wrap.replaceChildren(...kids);
+    }
+    if (eyebrowEl) {
+      setStyle(eyebrowEl, {
+        fontSize: fontSizeOf(eyebrowFont, 13) * k,
+        alignSelf: wide ? 'start' : 'auto',
+        paddingTop: wide ? 14 * k : 0,
+        ...reveal(revealed, 0),
+      });
+    }
+    if (headingEl) {
+      setStyle(headingEl, { fontSize: fontSizeOf(headingFont, 44) * k, ...reveal(revealed, 0.08) });
+    }
+  }
+  render();
+  return {
+    node: wrap,
+    scale: () => Math.max(HEADER_MIN_SCALE, Math.min(1, width / HEADER_BASE)),
+    setWidth(w) {
+      if (w !== width) {
+        width = w;
+        render();
+      }
+    },
+    reveal() {
+      if (!revealed) {
+        revealed = true;
+        render();
+      }
+    },
+  };
+}
+
+// --- mount ---------------------------------------------------------------------
+
 export function mountProjects(root, props = {}) {
   const p = {
     ...DEFAULTS,
     ...props,
     titleFont: { ...DEFAULT_FONT, ...(props.titleFont || {}) },
     subtitleFont: { ...DEFAULT_FONT, ...(props.subtitleFont || {}) },
+    eyebrowFont: { ...DEFAULTS.eyebrowFont, ...(props.eyebrowFont || {}) },
+    headingFont: { ...DEFAULTS.headingFont, ...(props.headingFont || {}) },
   };
   const items = Array.isArray(p.items) ? p.items : [];
+  const animate = p.animate !== false;
+  const hasHeader = !!(p.eyebrow || p.heading);
+  const header = hasHeader ? createHeader(p, animate) : null;
 
-  const grid = el('div', {
+  const outer = el('div', {
     width: '100%',
     ...(p.style || {}),
     boxSizing: 'border-box',
+    display: 'flex',
+    flexDirection: 'column',
+  });
+
+  const grid = el('div', {
     display: 'grid',
     gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${p.minWidth}px), 1fr))`,
     gap: p.gap,
   });
 
   const cards = items.map((item, i) =>
-    createCard(item || { title: '', subtitle: '', link: '' }, i, p.animate !== false, p)
+    createCard(item || { title: '', subtitle: '', link: '' }, i, animate, p)
   );
   cards.forEach((c) => grid.append(c.node));
-  root.append(grid);
+  if (header) outer.append(header.node);
+  outer.append(grid);
+  root.append(outer);
+
+  // Header gap and type scale follow the component's width.
+  const applyGap = () => {
+    outer.style.gap = hasHeader ? `${(p.headerGap ?? 72) * header.scale()}px` : '0px';
+  };
+  const measure = () => {
+    header?.setWidth(outer.offsetWidth);
+    applyGap();
+  };
+  measure();
+  const ro = new ResizeObserver(measure);
+  ro.observe(outer);
+
+  // Header reveal on scroll.
+  let io = null;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  if (header) {
+    if (!animate || reduced) {
+      header.reveal();
+    } else {
+      io = new IntersectionObserver(
+        (entries, obs) => {
+          if (entries[0]?.isIntersecting) {
+            header.reveal();
+            obs.disconnect();
+          }
+        },
+        { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
+      );
+      io.observe(outer);
+    }
+  }
 
   return () => {
+    ro.disconnect();
+    io?.disconnect();
     cards.forEach((c) => c.destroy());
-    grid.remove();
+    outer.remove();
   };
 }

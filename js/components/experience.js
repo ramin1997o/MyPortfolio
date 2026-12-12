@@ -4,6 +4,8 @@
  * a wobbly glass highlight springs to the hovered row while the others dim,
  * and a canvas draws a neon trail + dust particles inside the highlight.
  * Switches to a stacked "compact" layout when the component is < 600px wide.
+ * An optional header (eyebrow with neon dot + heading whose *starred* words get
+ * a neon gradient) sits above the list, scales with width and fades in on scroll.
  *
  * Usage: const cleanup = mountExperience(rootEl, { ...overrides });
  */
@@ -15,6 +17,14 @@ const font = (size, weight, lineHeight) => ({
 });
 
 const DEFAULTS = {
+    eyebrow: 'My Journey',
+    heading: 'Shaping products people *rely on*, from airlines to *fintech*.',
+    accent: true,
+    headerGap: 72,
+    eyebrowFont: font('16px', 400, '1em'),
+    headingFont: font('48px', 700, '1.4em'),
+    eyebrowColor: 'rgba(255, 255, 255, 0.55)',
+    headingColor: '#fff',
     items: [
         { company: 'Azerbaijan Airlines', position: 'Product Designer', period: '09.2025 — Present', current: false },
         { company: 'Avankart Azerbaijan', position: 'Product Designer', period: '11.2024 — 09.2025', current: false },
@@ -23,7 +33,7 @@ const DEFAULTS = {
     ],
     showIndex: true,
     currentLabel: 'Now',
-    companyFont: { ...font('24px', 700, '2em'), textAlign: 'start' },
+    companyFont: { ...font('24px', 500, '2em'), textAlign: 'start' },
     positionFont: font('16px', 400, '1em'),
     periodFont: font('16px', 400, '1em'),
     indexFont: font('16px', 400, '1em'),
@@ -55,6 +65,9 @@ const TRAIL_STEP = 7;
 const TRAIL_DECAY = 0.975;
 const DUST_MAX = 220;
 const COMPACT_BELOW = 600;
+const HEADER_WIDE_MIN = 900;  // header goes two-column at this width
+const HEADER_BASE = 1200;     // header type scales by width / 1200 ...
+const HEADER_MIN_SCALE = 0.74; // ... but never below this
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const EASE_BACK = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
@@ -102,6 +115,75 @@ function makeSprite(color, size, hotCore) {
     g.fillStyle = mask;
     g.fillRect(0, 0, size, size);
     return c;
+}
+
+// "*word*" → accent-styled span (React helper "Tt")
+function accentText(parent, text, accentStyle) {
+    for (const part of (text || '').split(/(\*[^*]+\*)/g)) {
+        if (!part) continue;
+        const isAccent = part.startsWith('*') && part.endsWith('*') && part.length > 2;
+        const span = el('span', isAccent && accentStyle ? accentStyle : null);
+        span.textContent = isAccent ? part.slice(1, -1) : part;
+        parent.appendChild(span);
+    }
+}
+
+// Header above the list: eyebrow (neon dot + label) and heading. Returns null when both are empty.
+function createHeader(p) {
+    const { eyebrow, heading, accent, headerGap, eyebrowFont, headingFont, eyebrowColor, headingColor, neonA, neonB } = p;
+    if (!eyebrow && !heading) return null;
+    const animate = true;
+    const reveal = (on, delay) => ({
+        opacity: on ? 1 : 0,
+        transform: on ? 'none' : 'translateY(18px)',
+        transition: animate ? `opacity 0.8s ease ${delay}s, transform 0.9s ${EASE_OUT} ${delay}s` : 'none',
+    });
+    const sizeOf = (f, fallback) => {
+        const v = f?.fontSize;
+        const n = typeof v === 'number' ? v : typeof v === 'string' ? parseFloat(v) : fallback;
+        return isFinite(n) ? n : fallback;
+    };
+    const accentStyle = accent ? {
+        backgroundImage: `linear-gradient(100deg, color-mix(in srgb, ${neonA} 50%, white), color-mix(in srgb, ${neonB} 55%, white))`,
+        WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+    } : null;
+
+    const wrap = el('div', { display: 'grid', rowGap: 18, alignItems: 'end' });
+    const eyebrowEl = eyebrow ? el('div', { ...eyebrowFont, color: eyebrowColor, display: 'flex', alignItems: 'center', gap: 10, margin: 0 }) : null;
+    if (eyebrowEl) {
+        eyebrowEl.appendChild(el('span', {
+            width: 6, height: 6, borderRadius: '50%',
+            background: `linear-gradient(135deg, ${neonA}, ${neonB})`,
+            boxShadow: `0 0 8px color-mix(in srgb, ${neonB} 70%, transparent)`,
+        }, { 'aria-hidden': 'true' }));
+        eyebrowEl.appendChild(document.createTextNode(eyebrow));
+    }
+    const spacer = eyebrowEl ? null : el('div'); // keeps the heading in column 2 when wide
+    const headingEl = heading ? el('h2', { ...headingFont, color: headingColor, margin: 0 }) : null;
+    if (headingEl) accentText(headingEl, heading, accentStyle);
+
+    let width = HEADER_BASE, revealed = !animate;
+    function render() {
+        const wide = width >= HEADER_WIDE_MIN;
+        const k = Math.max(HEADER_MIN_SCALE, Math.min(1, width / HEADER_BASE));
+        css(wrap, {
+            gridTemplateColumns: wide ? 'minmax(0, 5fr) minmax(0, 7fr)' : '1fr',
+            columnGap: 64 * k, marginBottom: (headerGap ?? 72) * k,
+        });
+        const kids = [eyebrowEl || (wide ? spacer : null), headingEl].filter(Boolean);
+        if (kids.length !== wrap.children.length || kids.some((c, i) => wrap.children[i] !== c)) wrap.replaceChildren(...kids);
+        if (eyebrowEl) css(eyebrowEl, {
+            fontSize: sizeOf(eyebrowFont, 13) * k, alignSelf: wide ? 'start' : 'auto',
+            paddingTop: wide ? 14 * k : 0, ...reveal(revealed, 0),
+        });
+        if (headingEl) css(headingEl, { fontSize: sizeOf(headingFont, 44) * k, ...reveal(revealed, 0.08) });
+    }
+    render();
+    return {
+        node: wrap,
+        setWidth(w) { if (w !== width) { width = w; render(); } },
+        reveal() { if (!revealed) { revealed = true; render(); } },
+    };
 }
 
 // ---------- One row (React component "ct") ----------
@@ -276,7 +358,7 @@ function createRow(item, index, isLast, p, uid) {
     };
 }
 
-// ---------- List (React component "lt") ----------
+// ---------- List (React component "lt" / "vt") ----------
 export function mountExperience(root, props = {}) {
     const p = { ...DEFAULTS, ...props };
     const { tint, borderColor, blur, borderRadius, wobble, neon, dust, neonA, neonB, style } = p;
@@ -296,6 +378,7 @@ export function mountExperience(root, props = {}) {
             100% { transform: scale(2.8); opacity: 0; }
         }
     `;
+    const header = createHeader(p);
     const list = el('div', { position: 'relative', touchAction: 'pan-y', WebkitTapHighlightColor: 'transparent' });
 
     const backdrop = `blur(${blur}px) saturate(1.5)`;
@@ -324,6 +407,7 @@ export function mountExperience(root, props = {}) {
     list.append(highlight, canvas);
     const rows = items.map((item, i) => createRow(item || {}, i, i === items.length - 1, p, uid));
     rows.forEach((r) => list.appendChild(r.row));
+    if (header) outer.appendChild(header.node);
     outer.append(styleTag, list);
     root.appendChild(outer);
 
@@ -332,16 +416,31 @@ export function mountExperience(root, props = {}) {
 
     const cleanups = [];
 
-    // ---------- Compact layout by measured width ----------
+    // ---------- Compact layout + header scale by measured width ----------
     {
         const measure = () => {
             const c = outer.offsetWidth < COMPACT_BELOW;
             if (c !== compact) { compact = c; rows.forEach((r) => r.setCompact(c)); }
+            header?.setWidth(outer.offsetWidth);
         };
         measure();
         const ro = new ResizeObserver(measure);
         ro.observe(outer);
         cleanups.push(() => ro.disconnect());
+    }
+
+    // ---------- Header reveal on scroll ----------
+    if (header) {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        if (reduced) {
+            header.reveal();
+        } else {
+            const io = new IntersectionObserver((entries, obs) => {
+                if (entries[0]?.isIntersecting) { header.reveal(); obs.disconnect(); }
+            }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+            io.observe(outer);
+            cleanups.push(() => io.disconnect());
+        }
     }
 
     // ---------- Row padding by viewport breakpoint (Framer page overrides) ----------

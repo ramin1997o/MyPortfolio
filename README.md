@@ -14,15 +14,16 @@ portfolio/
 │   ├── components/         # Animasiyalı komponentlər (Framer-dəki kod komponentlərinin portu)
 │   │   ├── particles.js    #   hero arxasındakı partikul fonu
 │   │   ├── cursor.js       #   xüsusi kursor
-│   │   ├── social-rail.js  #   sağ yuxarıdakı sosial ikonlar
+│   │   ├── social-rail.js  #   sağ yuxarıdakı sosial ikonlar (WhatsApp daxil)
 │   │   ├── gradient-button.js / glass-button.js   # hero düymələri
 │   │   ├── stats.js        #   30+ / 4+ / 20 / 98% sayğacları
 │   │   ├── experience.js   #   iş təcrübəsi siyahısı
 │   │   ├── projects.js     #   layihə kartları
-│   │   ├── about.js        #   About + Skills
+│   │   ├── brand.js        #   sol yuxarıdakı "Ro." loqosu, ad və vəzifə
+│   │   ├── services.js     #   "What I do" xidmətlər siyahısı
 │   │   └── cta.js          #   "Have a project in mind?" bloku
 │   └── vendor/lenis.min.js # Smooth scroll kitabxanası
-└── assets/images/          # Avatar, layihə şəkilləri, favicon, OG şəkli
+└── assets/images/          # Layihə şəkilləri, CV, favicon, OG şəkli
 ```
 
 ## Məzmunu dəyişmək
@@ -30,11 +31,12 @@ portfolio/
 | Nəyi                         | Harada                                           |
 |------------------------------|--------------------------------------------------|
 | Email, CV faylının yolu      | `js/main.js` → `site`                            |
-| Hero mətni, footer           | `index.html`                                     |
+| Hero başlığı, footer         | `index.html`                                     |
 | Statistika rəqəmləri         | `js/components/stats.js` → default `items`       |
 | İş təcrübəsi                 | `js/components/experience.js` → default `items`  |
 | Layihələr (şəkil, link)      | `js/components/projects.js` → default `items`    |
-| About mətni və skill-lər     | `js/components/about.js` → defaults              |
+| "What I do" xidmətləri      | `js/components/services.js` → default `items`    |
+| Ad, vəzifə (header)          | `js/components/brand.js` → defaults              |
 | Sosial linklər, telefon      | `js/components/social-rail.js` → defaults        |
 
 **CV:** öz CV faylınızı `assets/Ramin-Orujov-CV.pdf` adı ilə qoyun ("Download CV" düyməsi ona baxır).

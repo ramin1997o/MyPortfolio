@@ -11,7 +11,7 @@ const CANVAS_PAD = 26; // particle canvas overflow around each button (px)
 const SPRING_EASE = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 const RING_WIDTH = 1.5;
 
-const LABELS = { linkedin: 'LinkedIn', behance: 'Behance', telegram: 'Telegram', call: 'Call' };
+const LABELS = { linkedin: 'LinkedIn', behance: 'Behance', telegram: 'Telegram', whatsapp: 'WhatsApp', call: 'Call' };
 
 // Icon shapes (24x24 viewBox), kept exactly as in the original.
 const ICONS = {
@@ -28,6 +28,10 @@ const ICONS = {
   telegram: [
     ['path', { d: 'M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.5c.2.6.4.9 1 .9.4 0 .7-.2 1-.5l2.4-2.3 4.8 3.6c.9.5 1.5.2 1.8-.8l3.2-15.1c.3-1.4-.5-2-1.4-1.6zM9.3 13.6l8.9-5.6c.4-.3.8-.1.5.2l-7.4 6.7-.3 3.4z' }],
   ],
+  whatsapp: [
+    ['path', { 'fill-rule': 'evenodd', d: 'M12 2.2a9.8 9.8 0 0 0-8.5 14.7L2.2 21.8l5-1.3A9.8 9.8 0 1 0 12 2.2zm0 1.9a7.9 7.9 0 1 1-4 14.7l-.4-.2-2.9.8.8-2.8-.2-.4A7.9 7.9 0 0 1 12 4.1z' }],
+    ['path', { d: 'M9.1 7.4c-.2-.4-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3l-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.6-1.5-1.8-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5z' }],
+  ],
   call: [
     ['path', { d: 'M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z' }],
   ],
@@ -40,6 +44,9 @@ function toHref(kind, value) {
   if (kind === 'telegram') {
     return /^https?:\/\//i.test(v) || v.startsWith('tg:') ? v : `https://t.me/${v.replace(/^@/, '')}`;
   }
+  if (kind === 'whatsapp') {
+    return /^https?:\/\//i.test(v) || v.startsWith('whatsapp:') ? v : `https://wa.me/${v.replace(/\D/g, '')}`;
+  }
   if (kind === 'call') return v.startsWith('tel:') ? v : `tel:${v.replace(/[^\d+]/g, '')}`;
   return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 }
@@ -48,6 +55,7 @@ export const SOCIAL_RAIL_DEFAULTS = {
   linkedin: 'https://www.linkedin.com/in/ramin-orujov-406346218/',
   behance: 'https://www.behance.net/raminorucov',
   telegram: '@Ramin9779',
+  whatsapp: '+994 50 770 35 22',
   phone: '+994 50 770 35 22',
   labels: true,
   labelSide: 'left',
@@ -85,6 +93,7 @@ export function mountSocialRail(root, props = {}) {
     ['linkedin', p.linkedin],
     ['behance', p.behance],
     ['telegram', p.telegram],
+    ['whatsapp', p.whatsapp],
     ['call', p.phone],
   ].map(([kind, v]) => ({ kind, href: toHref(kind, v) })).filter((it) => it.href);
 

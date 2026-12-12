@@ -1,15 +1,24 @@
 /*
  * Final CTA panel.
- * Vanilla port of the Framer code component `pe`: a frosted-glass panel with
+ * Vanilla port of the Framer code component `Z` (formerly `pe`): a frosted-glass panel with
  * two floating neon orbs, a word-by-word title reveal, a cursor spotlight that
  * reveals a gradient copy of the title, a magnetic jelly "Let's Talk" button,
  * and a canvas with a neon cursor trail + glittering dust (burst on press).
+ * An optional hand-written "Ro." logo above the title writes itself when the
+ * panel is revealed and re-writes on hover (Framer sub-component `de`).
  * Padding follows the page breakpoints (desktop / tablet 810-1199 / phone <810).
  *
  * Usage: const cleanup = mountCta(document.querySelector('#cta'), { ctaLink: 'mailto:...' });
  */
 
+import { MARK_PATH, MARK_TRANSFORM, MARK_DOT, MARK_BOX, SVG_NS as MARK_NS, createWriter } from "./shared/ro-mark.js";
+
 const DEFAULTS = {
+  showLogo: true,
+  logoSize: 56,
+  logoWeight: 2.4,
+  logoColor: "#fff",
+  logoGap: 28,
   title: "Have a project in mind?\nLet's build *something great* together.",
   ctaLabel: "Let's Talk",
   ctaLink: "",
@@ -151,6 +160,7 @@ export function mountCta(root, props = {}) {
     title, ctaLabel, ctaLink, newTab, align, titleFont, titleColor, ctaFont, ctaTextColor,
     gap, panel, orbs, tint, borderColor, blur, borderRadius,
     spotlight, magnet, neon, dust, neonA, neonB,
+    showLogo, logoSize, logoWeight, logoColor, logoGap,
   } = p;
 
   const uid = `cc${++uidCounter}`;
@@ -274,6 +284,91 @@ export function mountCta(root, props = {}) {
     { "aria-hidden": "true" }
   );
   container.append(canvas);
+
+  /* Logo mark (`de`): hidden until the reveal, then written once; re-writes on hover */
+  let logoWrap = null;
+  let logoSvg = null;
+  let writeLogo = null;
+  let logoWritten = false;
+  const logoHeightAt = (k) => Math.round((logoSize ?? 56) * Math.max(0.7, k));
+  const setLogoHeight = (k) => {
+    if (!logoSvg) return;
+    const hgt = logoHeightAt(k);
+    logoSvg.setAttribute("width", String((hgt * MARK_BOX.w) / MARK_BOX.h));
+    logoSvg.setAttribute("height", String(hgt));
+  };
+  if (showLogo) {
+    const mk = (tag, attrs) => {
+      const el = document.createElementNS(MARK_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v));
+      return el;
+    };
+    logoSvg = mk("svg", {
+      viewBox: `${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.w} ${MARK_BOX.h}`,
+      fill: "none",
+      role: "img",
+      "aria-label": "Ramin Orujov",
+    });
+    setStyle(logoSvg, { overflow: "visible", display: "block" });
+    const grad = mk("linearGradient", {
+      id: `${uid}-logo`,
+      x1: MARK_DOT.cx - MARK_DOT.r,
+      y1: MARK_DOT.cy - MARK_DOT.r,
+      x2: MARK_DOT.cx + MARK_DOT.r,
+      y2: MARK_DOT.cy + MARK_DOT.r,
+      gradientUnits: "userSpaceOnUse",
+    });
+    grad.append(mk("stop", { offset: "0", "stop-color": neonA }), mk("stop", { offset: "1", "stop-color": neonB }));
+    const defs = mk("defs", {});
+    defs.append(grad);
+    const logoPath = mk("path", {
+      d: MARK_PATH,
+      transform: MARK_TRANSFORM,
+      pathLength: 1,
+      stroke: logoColor || "#FFFFFF",
+      "stroke-width": logoWeight ?? 2.4,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    });
+    setStyle(logoPath, { strokeDasharray: "1", strokeDashoffset: "1" });
+    const logoDot = mk("circle", { cx: MARK_DOT.cx, cy: MARK_DOT.cy, r: MARK_DOT.r, fill: `url(#${uid}-logo)` });
+    setStyle(logoDot, {
+      opacity: 0,
+      transformBox: "fill-box",
+      transformOrigin: "50% 50%",
+      filter: "none",
+      transition: "filter 0.4s ease",
+    });
+    logoSvg.append(defs, logoPath, logoDot);
+    writeLogo = createWriter(logoPath, logoDot);
+    // Written state (inline styles; the WAAPI fill overrides them while writing).
+    writeLogo.reveal = () => {
+      logoPath.style.strokeDashoffset = "0";
+      logoDot.style.opacity = "1";
+    };
+    writeLogo.dot = logoDot;
+    logoWrap = h(
+      "div",
+      {
+        position: "relative",
+        zIndex: 2,
+        marginBottom: (logoGap ?? 24) - gap,
+        opacity: 0,
+        transition: "opacity 0.3s ease",
+      },
+      [logoSvg]
+    );
+    container.append(logoWrap);
+  }
+  const onLogoEnter = () => {
+    writeLogo.dot.style.filter = `drop-shadow(0 0 3px ${neonA}) drop-shadow(0 0 7px ${neonB})`;
+    if (logoWritten) writeLogo(900);
+  };
+  const onLogoLeave = () => {
+    writeLogo.dot.style.filter = "none";
+  };
+  logoSvg?.addEventListener("pointerenter", onLogoEnter);
+  logoSvg?.addEventListener("pointerleave", onLogoLeave);
 
   /* Title (base + spotlight copy stacked in one grid cell) */
   const wordInners = []; // inner spans that slide up on reveal
@@ -450,6 +545,16 @@ export function mountCta(root, props = {}) {
     if (orbsEl) orbsEl.style.opacity = on ? "1" : "0";
     button.style.opacity = on ? "1" : "0";
     button.style.transform = on ? "translateY(0) scale(1)" : "translateY(24px) scale(0.9)";
+    if (logoWrap) {
+      logoWrap.style.opacity = on ? "1" : "0";
+      if (on) {
+        writeLogo.reveal();
+        if (!logoWritten) {
+          logoWritten = true;
+          writeLogo(1400);
+        }
+      }
+    }
   };
 
   const setHover = (on) => {
@@ -473,6 +578,7 @@ export function mountCta(root, props = {}) {
     const mask = `radial-gradient(${radius}px circle at var(--mx, -999px) var(--my, -999px), #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)`;
     spot.style.setProperty("-webkit-mask-image", mask);
     spot.style.setProperty("mask-image", mask);
+    setLogoHeight(k);
   };
 
   /* Breakpoint padding (Framer page overrides) */
@@ -811,6 +917,9 @@ export function mountCta(root, props = {}) {
     button.removeEventListener("pointerleave", hoverOff);
     button.removeEventListener("focus", hoverOn);
     button.removeEventListener("blur", hoverOff);
+    logoSvg?.removeEventListener("pointerenter", onLogoEnter);
+    logoSvg?.removeEventListener("pointerleave", onLogoLeave);
+    writeLogo?.cancel();
     container.remove();
   };
 }
