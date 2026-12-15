@@ -58,8 +58,8 @@ const DEFAULTS = {
       image: 'assets/images/project-kadr360.jpg',
     },
     {
-      title: 'Avankart Control Paneı',
-      subtitle: 'Control Paneı · B2B, B2C',
+      title: 'Avankart Control Panel',
+      subtitle: 'Control Panel · B2B, B2C',
       link: 'https://www.behance.net/gallery/232704839/Avankart-Control-Panel-(2025)',
       image: 'assets/images/project-avankart-control.jpg',
     },
