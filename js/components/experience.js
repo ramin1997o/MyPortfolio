@@ -29,7 +29,7 @@ const DEFAULTS = {
         { company: 'Azerbaijan Airlines', position: 'Product Designer', period: '09.2025 — Present', current: false },
         { company: 'Avankart Azerbaijan', position: 'Product Designer', period: '11.2024 — 09.2025', current: false },
         { company: 'ERP-Intel', position: 'UX/UI Designer', period: '04.2023 — 11.2024', current: false },
-        { company: 'Haddis Art', position: 'UX/UI Designer', period: '09.2022 — 01.2024', current: false },
+        { company: 'Haddis Art', position: 'UX/UI Designer', period: '09.2022 — 01.2023', current: false },
     ],
     showIndex: true,
     currentLabel: 'Now',
