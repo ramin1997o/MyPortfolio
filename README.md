@@ -1,8 +1,5 @@
 # Ramin Orujov — Portfolio
 
-Framer saytının ([raminux.framer.website](https://raminux.framer.website/)) təmiz HTML / CSS / JavaScript ilə yazılmış versiyası.
-Heç bir framework, `npm install` və ya build addımı lazım deyil: qovluğu istənilən statik hostinqə yükləmək kifayətdir.
-
 ## Struktur
 
 ```
