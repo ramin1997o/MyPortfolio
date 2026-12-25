@@ -62,7 +62,7 @@ const SOCIAL = [
   [/wa\.me|whatsapp/i, 'whatsapp'], [/^tel:/i, 'call'],
 ];
 // Which part of the page a click came from, by the component it sits in.
-const AREA = { 'lets-talk': 'hero', 'download-cv': 'hero', 'social-rail': 'social_rail', cta: 'contact_section', brand: 'header', projects: 'projects' };
+const AREA = { 'lets-talk': 'hero', 'download-cv': 'hero', 'social-rail': 'social_rail', cta: 'contact_section', 'sticky-cta': 'sticky_bar', brand: 'header', projects: 'projects' };
 
 document.addEventListener('click', (event) => {
   const a = event.target.closest('a');

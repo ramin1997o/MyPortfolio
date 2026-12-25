@@ -308,6 +308,53 @@ html.is-splashing { overflow: hidden; }
   padding: 0 var(--gutter);
 }
 
+/* ---------- Sticky contact bar ----------
+   Floating pill at the bottom of the screen (js/components/sticky-cta.js). Hidden
+   below the screen edge until `.is-visible` is set, then it slides up. */
+.sticky-cta {
+  position: fixed;
+  /* Centred without a transform, so the transform is free for the slide. */
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 26px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px;
+  background: rgba(22, 22, 26, .74);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .5);
+  transform: translateY(calc(100% + 48px));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform .55s cubic-bezier(.22, 1, .36, 1),
+    opacity .3s ease,
+    visibility 0s linear .55s;
+}
+.sticky-cta.is-visible {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.sticky-cta__text {
+  margin-right: 14px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, .84);
+  white-space: nowrap;
+}
+.sticky-cta__btn { flex: none; }
+
 /* ---------- Footer ---------- */
 .footer {
   display: flex;
@@ -378,6 +425,18 @@ html.is-splashing { overflow: hidden; }
 
   .section--stats { padding: 60px 16px; }
 
+  /* Sticky bar: edge to edge, no caption, the two buttons share the width. */
+  .sticky-cta {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: none;
+    padding: 8px;
+  }
+  .sticky-cta__text { display: none; }
+  .sticky-cta__btn { flex: 1 1 0; min-width: 0; }
+
   .footer { flex-direction: column; gap: 12px; }
   .footer__group,
   .footer__group--end { flex: none; justify-content: center; }
@@ -390,6 +449,10 @@ html.is-splashing { overflow: hidden; }
   .splash *,
   .splash__stroke { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
   @keyframes splash-fade { to { opacity: 0; visibility: hidden; } }
+
+  /* Sticky bar: fade in place instead of sliding. */
+  .sticky-cta { transform: none; transition: opacity .2s ease, visibility 0s linear .2s; }
+  .sticky-cta.is-visible { transition-delay: 0s; }
 
   .split-char,
   [data-appear] {

@@ -49,6 +49,13 @@ const components = [
     fn: 'mountCta',
     props: { ctaLink: mailto, paddingTablet: '60px 24px', paddingPhone: '40px 24px' },
   },
+  {
+    name: 'sticky-cta',
+    load: () => import('./components/sticky-cta.js'),
+    fn: 'mountStickyCta',
+    props: { talkLink: mailto, cvLink: site.cvUrl, compact: isPhone },
+    afterSplash: true,
+  },
 ];
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
