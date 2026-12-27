@@ -3,7 +3,7 @@
  * Responsive CSS grid of 16:9 glass cards: image (or gradient-orb placeholder),
  * glass caption bar with title/subtitle + arrow, scroll-in reveal, and a
  * per-card canvas layer for hover zoom/tilt, jelly border wobble, neon trail
- * and dust particles. An optional header (eyebrow with neon dot + heading whose
+ * and dust particles. An optional header (small label + heading whose
  * *starred* words get a neon gradient) sits above the grid, scales with width
  * and fades in on scroll.
  *
@@ -40,9 +40,9 @@ const DEFAULTS = {
   heading: "Just a few products I've *designed* and helped *ship*.",
   accent: true,
   headerGap: 72,
-  eyebrowFont: HEADER_FONT('16px', 400, '1em'),
+  eyebrowFont: HEADER_FONT('18px', 500, '1.2em'),
   headingFont: HEADER_FONT('48px', 700, '1.4em'),
-  eyebrowColor: 'rgba(255, 255, 255, 0.55)',
+  eyebrowColor: 'rgba(255, 255, 255, 0.7)',
   headingColor: '#fff',
   items: [
     {
@@ -982,22 +982,8 @@ function createHeader(p, animate) {
       gap: 10,
       margin: '0',
     });
-    eyebrowEl.append(
-      el(
-        'span',
-        {
-          width: 6,
-          height: 6,
-          borderRadius: '50%',
-          background: `linear-gradient(135deg, ${neonA}, ${neonB})`,
-          boxShadow: `0 0 8px color-mix(in srgb, ${neonB} 70%, transparent)`,
-        },
-        { 'aria-hidden': 'true' }
-      ),
-      document.createTextNode(eyebrow)
-    );
+    eyebrowEl.append(document.createTextNode(eyebrow));
   }
-  const spacer = eyebrowEl ? null : el('div'); // keeps the heading in column 2 when wide
   let headingEl = null;
   if (heading) {
     headingEl = el('h2', { ...headingFont, color: headingColor, margin: '0' });
@@ -1009,24 +995,18 @@ function createHeader(p, animate) {
   function render() {
     const wide = width >= HEADER_WIDE_MIN;
     const k = Math.max(HEADER_MIN_SCALE, Math.min(1, width / HEADER_BASE));
-    setStyle(wrap, {
-      gridTemplateColumns: wide ? 'minmax(0, 5fr) minmax(0, 7fr)' : '1fr',
-      columnGap: 64 * k,
-    });
-    const kids = [eyebrowEl || (wide ? spacer : null), headingEl].filter(Boolean);
+    const kids = [eyebrowEl, headingEl].filter(Boolean);
     if (kids.length !== wrap.children.length || kids.some((c, i) => wrap.children[i] !== c)) {
       wrap.replaceChildren(...kids);
     }
     if (eyebrowEl) {
       setStyle(eyebrowEl, {
         fontSize: fontSizeOf(eyebrowFont, 13) * k,
-        alignSelf: wide ? 'start' : 'auto',
-        paddingTop: wide ? 14 * k : 0,
         ...reveal(revealed, 0),
       });
     }
     if (headingEl) {
-      setStyle(headingEl, { fontSize: fontSizeOf(headingFont, 44) * k, ...reveal(revealed, 0.08) });
+      setStyle(headingEl, { fontSize: fontSizeOf(headingFont, 44) * k, maxWidth: wide ? '58%' : 'none', ...reveal(revealed, 0.08) });
     }
   }
   render();

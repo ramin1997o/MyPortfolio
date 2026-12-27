@@ -53,7 +53,7 @@
           </linearGradient>
         </defs>
         <g transform="translate(2.2 0) skewX(-6)">
-          <path class="splash__stroke" pathLength="1" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+          <path class="splash__stroke" pathLength="1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
             d="M6 31 C8 29.2 9.6 25 10.2 20 C10.8 15 10.8 12.4 10.6 10.4 C15.6 8.6 21.6 9.6 21.2 14.4 C20.8 18.4 15.8 20.2 11.4 19.8 C15 21.6 17.4 27 20.6 29.6 C22.4 31 24.6 30.6 25.6 28.6 C24.6 23.4 27.2 19.4 31 19.6 C34.6 19.8 36 23.4 35.2 26.4 C34.4 29.4 31.4 31.2 28.8 30.4 C26.4 29.6 26 26.4 27.6 24 C29.6 21 33.6 21.4 38.6 19.8"/>
         </g>
         <circle class="splash__dot" cx="41.6" cy="30.2" r="2.2" fill="url(#splash-dot)"/>
@@ -64,18 +64,34 @@
 
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="page">
+  <!-- Fixed header: logo (back to top) and links to the page's sections.
+       On phones the links open as a full-screen menu from the button. -->
+  <header class="site-header" data-mount="site-header">
+    <div class="site-header__inner">
+      <div class="site-header__brand" data-mount="brand"></div>
+      <button class="site-header__toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Sections">
+        <a href="#experience">My Journey</a>
+        <a href="#work">Selected Work</a>
+        <a href="#services">What I Do</a>
+        <a href="#contact">Contact</a>
+        <!-- Phones only: the hero's two buttons, at the bottom of the full-screen menu -->
+        <div class="site-nav__actions">
+          <div data-mount="menu-talk"></div>
+          <div data-mount="menu-cv"></div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page" id="top">
     <main id="main" class="main">
       <!-- Particle field behind the hero -->
       <div class="hero-bg" data-mount="particles" aria-hidden="true"></div>
 
       <section class="hero" aria-label="Intro">
-        <div class="hero__top">
-          <header class="hero__brand" data-mount="brand"></header>
-
-          <nav class="hero__social" aria-label="Social links" data-appear="from-right" data-mount="social-rail"></nav>
-        </div>
-
         <div class="hero__bottom">
           <div class="hero__copy">
             <h1 class="hero__title" data-split>Product Designer crafting calm interfaces.</h1>

@@ -1,7 +1,7 @@
 /*
- * Social rail: a vertical frosted-glass pill holding round glass icon buttons
- * (LinkedIn, Behance, GitHub, Telegram, WhatsApp, Call). Vanilla port of the Framer
- * code component.
+ * Social rail: a frosted-glass pill (vertical, or a row with `direction: 'row'`)
+ * holding round glass icon buttons (LinkedIn, Behance, GitHub, Telegram, WhatsApp,
+ * Call). Vanilla port of the Framer code component.
  * Each button pops in when scrolled into view, squashes/stretches toward the
  * pointer on a spring, fills with a neon gradient + spinning conic ring on hover,
  * shows a glass label pill, and sprays dust particles on a small canvas.
@@ -63,8 +63,9 @@ export const SOCIAL_RAIL_DEFAULTS = {
   telegram: '@Ramin9779',
   whatsapp: '+994 50 770 35 22',
   phone: '+994 50 770 35 22',
+  direction: 'column', // 'column' (vertical rail) or 'row'
   labels: true,
-  labelSide: 'left',
+  labelSide: 'left', // 'left' | 'right' beside the button, 'top' | 'bottom' for a row
   labelFont: {
     fontFamily: '"Inter", "Inter Placeholder", sans-serif',
     fontSize: '16px',
@@ -82,6 +83,7 @@ export const SOCIAL_RAIL_DEFAULTS = {
   borderColor: 'rgba(255, 255, 255, 0.45)',
   blur: 14,
   iconColor: 'rgb(255, 255, 255)',
+  iconHoverColor: '#fff',
   pull: 1,
   wobble: 1,
   dust: 1,
@@ -112,7 +114,7 @@ export function mountSocialRail(root, props = {}) {
   css(container, {
     position: 'relative',
     display: 'inline-flex',
-    flexDirection: 'column',
+    flexDirection: p.direction === 'row' ? 'row' : 'column',
     alignItems: 'center',
     gap: p.gap,
     padding: railPad,
@@ -261,7 +263,8 @@ function mountSocialButton(parent, kind, href, index, animate, p, uid) {
     transition: 'opacity 0.35s ease',
     filter: `drop-shadow(0 0 4px ${neonB})`,
   });
-  const icon = h('svg', { viewBox: '0 0 24 24', width: iconSize, height: iconSize, fill: iconColor }, {
+  const icon = h('svg', { viewBox: '0 0 24 24', width: iconSize, height: iconSize }, {
+    fill: iconColor,
     position: 'absolute',
     left: '50%',
     top: '50%',
@@ -275,14 +278,25 @@ function mountSocialButton(parent, kind, href, index, animate, p, uid) {
   body.append(halo, glass, fill, edge, ring, icon);
   a.append(canvas, body);
 
+  // The label sits beside the button (left/right) or above/below it (top/bottom) and
+  // slides the last 10px into place when shown.
+  const labelVertical = labelSide === 'top' || labelSide === 'bottom';
+  const labelTransform = (shown) => {
+    const away = shown ? 0 : labelSide === 'left' || labelSide === 'top' ? 10 : -10;
+    return labelVertical
+      ? `translateX(-50%) translateY(${away}px)`
+      : `translateY(-50%) translateX(${away}px)`;
+  };
+
   let label = null;
   if (labels) {
     label = h('div', { 'aria-hidden': 'true' });
     css(label, {
       position: 'absolute',
-      top: '50%',
-      [labelSide === 'left' ? 'right' : 'left']: size + 12,
-      transform: `translateY(-50%) translateX(${labelSide === 'left' ? 10 : -10}px)`,
+      ...(labelVertical
+        ? { left: '50%', [labelSide === 'top' ? 'bottom' : 'top']: size + 12 }
+        : { top: '50%', [labelSide === 'left' ? 'right' : 'left']: size + 12 }),
+      transform: labelTransform(false),
       opacity: 0,
       transition: `opacity 0.3s ease, transform 0.5s ${SPRING_EASE}`,
       pointerEvents: 'none',
@@ -314,11 +328,12 @@ function mountSocialButton(parent, kind, href, index, animate, p, uid) {
     edge.style.opacity = on ? '0' : '1';
     ring.style.opacity = on ? '1' : '0';
     ring.style.animationPlayState = on ? 'running' : 'paused';
+    icon.style.fill = on ? p.iconHoverColor : iconColor;
     icon.style.filter = on ? 'drop-shadow(0 0 6px rgba(255,255,255,0.6))' : 'none';
     if (label) {
       label.style.opacity = on ? '1' : '0';
       label.style.backdropFilter = label.style.webkitBackdropFilter = on ? backdrop : 'none';
-      label.style.transform = `translateY(-50%) translateX(${on ? 0 : labelSide === 'left' ? 10 : -10}px)`;
+      label.style.transform = labelTransform(on);
     }
   };
 

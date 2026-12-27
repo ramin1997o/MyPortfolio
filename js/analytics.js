@@ -62,7 +62,7 @@ const SOCIAL = [
   [/wa\.me|whatsapp/i, 'whatsapp'], [/^tel:/i, 'call'],
 ];
 // Which part of the page a click came from, by the component it sits in.
-const AREA = { 'lets-talk': 'hero', 'download-cv': 'hero', 'social-rail': 'social_rail', cta: 'contact_section', 'sticky-cta': 'sticky_bar', brand: 'header', projects: 'projects' };
+const AREA = { 'lets-talk': 'hero', 'download-cv': 'hero', cta: 'contact_section', 'sticky-cta': 'sticky_bar', brand: 'header', 'site-header': 'header', 'menu-talk': 'menu', 'menu-cv': 'menu', projects: 'projects' };
 
 document.addEventListener('click', (event) => {
   const a = event.target.closest('a');
@@ -73,6 +73,8 @@ document.addEventListener('click', (event) => {
 
   if (mount === 'projects') {
     track('project_click', { project: a.getAttribute('aria-label') || a.textContent.trim().slice(0, 80) });
+  } else if (href.startsWith('#')) {
+    track('nav_click', { target: href.slice(1) || 'top', location: location_ });
   } else if (href.startsWith('mailto:')) {
     track('contact_click', { location: location_ });
   } else if (a.hasAttribute('download') || /\.pdf($|\?)/i.test(href)) {

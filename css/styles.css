@@ -11,6 +11,9 @@
   --neon-a: rgb(47, 123, 255);
   --neon-b: rgb(155, 92, 255);
   --online: #00ff9d;
+  --accent: #2456f0; /* contact panel */
+
+  color-scheme: dark;
 
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Inter Display", "Inter", system-ui, sans-serif;
@@ -69,12 +72,112 @@ a { color: inherit; }
   padding: 10px 16px;
   border-radius: 10px;
   background: #fff;
-  color: #000;
+  color: var(--bg);
   font-weight: 600;
   text-decoration: none;
   transition: top .2s;
 }
 .skip-link:focus { top: 16px; }
+
+/* ---------- Site header ----------
+   Fixed bar: logo on the left, section links on the right. Transparent over the
+   hero; gets a glass background once the page has scrolled (`.is-scrolled`, set by
+   js/components/site-header.js) but keeps its height. On phones the links open as
+   a full-screen menu. */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 950; /* above the sticky contact bar, so the phone menu covers it too */
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid transparent;
+  transition: background-color .35s ease, border-color .35s ease;
+}
+.site-header.is-scrolled {
+  background: rgba(10, 10, 11, .72);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom-color: rgba(255, 255, 255, .08);
+}
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: var(--max-width);
+  /* Same height at the top of the page and while scrolling. */
+  padding: 22px var(--gutter);
+}
+.site-header__brand { flex: none; margin-right: auto; min-height: 34px; display: flex; align-items: center; }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.site-nav > a {
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-family: var(--font-hero); /* has a true semibold; Inter Display here has not */
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .015em;
+  line-height: 1;
+  color: rgba(255, 255, 255, .68);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .2s ease, background-color .2s ease;
+}
+.site-nav > a:hover { color: #fff; }
+.site-nav > a[aria-current] { color: #fff; background: rgba(255, 255, 255, .09); }
+.site-nav > a:focus-visible,
+.site-header__toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Only the phone menu shows its own copies of the hero buttons. */
+.site-nav__actions { display: none; }
+
+/* Links and buttons come in with the hero once the splash is gone. */
+.site-nav,
+.site-header__toggle { opacity: 0; transition: opacity .6s ease .5s; }
+.is-ready .site-nav,
+.is-ready .site-header__toggle { opacity: 1; }
+
+/* Menu button (phones only): two bars that cross into an × when open. */
+.site-header__toggle {
+  display: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.site-header__toggle span {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #fff;
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.site-header__toggle span:first-child { transform: translateY(-4px); }
+.site-header__toggle span:last-child { transform: translateY(4px); }
+.site-header.is-open .site-header__toggle span:first-child { transform: rotate(45deg); }
+.site-header.is-open .site-header__toggle span:last-child { transform: rotate(-45deg); }
+
+/* Where a section stops under the header when jumped to without smooth scrolling
+   (with it, main.js computes the same offsets). */
+.section[id] { scroll-margin-top: 28px; }
+.section--cta[id] { scroll-margin-top: 88px; }
 
 /* ---------- Splash screen ----------
    Timeline: logo writes (0.2s → 1.5s) · dot pops (1.4s) · caption (1.3s)
@@ -113,6 +216,7 @@ a { color: inherit; }
   overflow: visible;
 }
 .splash__stroke {
+  stroke: #fff;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: splash-write 1.3s cubic-bezier(.45, .05, .35, 1) .2s forwards;
@@ -148,6 +252,8 @@ a { color: inherit; }
 }
 
 html.is-splashing { overflow: hidden; }
+/* The page does not scroll behind the open phone menu. */
+html.is-menu-open { overflow: hidden; }
 
 /* ---------- Layout ---------- */
 .page {
@@ -165,7 +271,6 @@ html.is-splashing { overflow: hidden; }
   align-items: center;
   width: 100%;
   max-width: var(--max-width);
-  padding-top: 24px;
 }
 
 .hero-bg {
@@ -186,28 +291,16 @@ html.is-splashing { overflow: hidden; }
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   width: 100%;
   /* At least one full screen; grows if the content needs more, so nothing below
      (stats etc.) is ever overlapped — the rest appears on scroll. */
   min-height: 100vh;
   min-height: 100svh;
   gap: 40px;
-  padding: 0 var(--gutter) 96px;
+  /* The top padding keeps the copy clear of the fixed header on very short screens. */
+  padding: 104px var(--gutter) 96px;
 }
-
-.hero__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  width: 100%;
-  position: relative;
-  z-index: 2;
-}
-
-.hero__brand { position: relative; }
-
-.hero__social { position: relative; }
 
 .hero__bottom {
   position: relative;
@@ -308,6 +401,41 @@ html.is-splashing { overflow: hidden; }
   padding: 0 var(--gutter);
 }
 
+/* ---------- Contact ----------
+   One flat block of the accent colour. */
+.contact {
+  position: relative;
+  padding: 64px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: #fff;
+}
+.contact__title {
+  max-width: 18em;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.6vw, 68px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -.03em;
+}
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 72px;
+}
+.contact__talk { flex: none; }
+.contact__social { max-width: 100%; }
+/* The signature closes the panel like the end of a letter. */
+.contact__sign {
+  position: absolute;
+  right: 64px;
+  bottom: 64px;
+  width: clamp(120px, 14vw, 220px);
+  overflow: visible;
+}
+
 /* ---------- Sticky contact bar ----------
    Floating pill at the bottom of the screen (js/components/sticky-cta.js). Hidden
    below the screen edge until `.is-visible` is set, then it slides up. */
@@ -395,25 +523,117 @@ html.is-splashing { overflow: hidden; }
 /* ---------- Short screens (laptops, landscape tablets) ----------
    Keep the whole hero within one screen when the window is not very tall. */
 @media (min-width: 810px) and (max-height: 759.98px) {
-  .hero { gap: 24px; padding-bottom: 32px; }
+  .hero { gap: 24px; padding-top: 88px; padding-bottom: 32px; }
   .hero__bottom { gap: 24px; }
   .hero__copy { gap: 16px; }
   .hero__title { font-size: clamp(52px, 10.4svh, 94px); }
   .hero__subtitle { font-size: 20px; }
 }
 
+/* ---------- Contact panel below desktop ----------
+   Tablets (740–1199px): button, icon box and signature share one row and one height
+   (64px). Below that the signature sits beside the icons (540px and up), and on phones
+   everything stacks at full width. cta.js sizes the icon box with the same breakpoints. */
+@media (max-width: 1199.98px) {
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 56px 16px;
+    padding: 48px;
+  }
+  .contact__title { grid-column: 1 / -1; }
+  .contact__actions { flex-wrap: nowrap; gap: 24px; margin: 0; }
+  .contact__sign { position: static; display: block; width: auto; height: 64px; }
+}
+@media (max-width: 809.98px) {
+  .contact { gap: 48px 16px; padding: 32px; }
+}
+@media (max-width: 739.98px) {
+  .contact__actions { flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+@media (max-width: 539.98px) {
+  .contact { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 32px 24px 28px; border-radius: 16px; }
+  .contact__actions { align-items: stretch; }
+  .contact__sign { justify-self: end; }
+}
+
 /* ---------- Phone ---------- */
 @media (max-width: 809.98px) {
   :root { --gutter: 16px; }
 
-  .main { padding-top: 16px; }
+  /* Header: the links become a full-screen menu behind the bar (logo and the menu
+     button stay on top of it). The header has no background of its own while the
+     menu is open; the menu supplies it. */
+  .site-header__inner { padding: 12px 16px; gap: 4px; }
+  .site-header__toggle { display: block; }
+  .site-header.is-open { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; }
+  .site-nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 84px 16px max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    background: rgba(10, 10, 11, .97);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    visibility: hidden;
+    transition: opacity .3s ease, visibility 0s linear .3s;
+  }
+  .is-ready .site-nav { opacity: 0; }
+  .is-ready .site-header.is-open .site-nav {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .site-nav > a {
+    padding: 18px 8px;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, .62);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .2s ease, transform .2s ease, color .2s ease;
+  }
+  .site-nav > a[aria-current] { color: #fff; background: none; }
+  /* Links rise in one after another when the menu opens. */
+  .site-header.is-open .site-nav > a,
+  .site-header.is-open .site-nav__actions {
+    opacity: 1;
+    transform: none;
+    transition: opacity .45s ease, transform .55s cubic-bezier(.22, 1, .36, 1), color .2s ease;
+  }
+  .site-header.is-open .site-nav > a:nth-child(1) { transition-delay: .06s; }
+  .site-header.is-open .site-nav > a:nth-child(2) { transition-delay: .12s; }
+  .site-header.is-open .site-nav > a:nth-child(3) { transition-delay: .18s; }
+  .site-header.is-open .site-nav > a:nth-child(4) { transition-delay: .24s; }
+
+  /* Let's Talk / Download CV, pinned to the bottom of the menu. */
+  .site-nav__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 32px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .site-header.is-open .site-nav__actions { transition-delay: .3s; }
 
   .hero {
-    /* main has 16px top padding on phones; keep the hero exactly one screen tall. */
-    min-height: calc(100vh - 16px);
-    min-height: calc(100svh - 16px);
     gap: 32px;
-    padding: 0 16px 32px;
+    padding: 84px 16px 32px;
   }
   .hero__bottom { align-items: center; gap: 24px; }
   .hero__copy { gap: 16px; }
@@ -424,6 +644,7 @@ html.is-splashing { overflow: hidden; }
   .hero__btn { width: 100%; }
 
   .section--stats { padding: 60px 16px; }
+
 
   /* Sticky bar: edge to edge, no caption, the two buttons share the width. */
   .sticky-cta {
@@ -449,6 +670,8 @@ html.is-splashing { overflow: hidden; }
   .splash *,
   .splash__stroke { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
   @keyframes splash-fade { to { opacity: 0; visibility: hidden; } }
+
+  .site-header, .site-header__inner, .site-nav, .site-nav > a, .site-nav__actions, .site-header__toggle, .site-header__toggle span { transition: none !important; }
 
   /* Sticky bar: fade in place instead of sliding. */
   .sticky-cta { transform: none; transition: opacity .2s ease, visibility 0s linear .2s; }

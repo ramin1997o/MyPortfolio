@@ -1,6 +1,5 @@
 /*
- * Shared helpers for the jelly buttons and the social rail
- * (gradient-button.js, glass-button.js, social-rail.js).
+ * Shared helpers for the jelly buttons (gradient-button.js, glass-button.js).
  * Ported from the Framer code components: DOM/style helpers, the dust sprite,
  * pointer tracking and the spring mesh that warps a pre-rendered bitmap.
  */

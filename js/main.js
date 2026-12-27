@@ -3,6 +3,8 @@
  * Content that changes often (links, CV path) lives in `site` below.
  */
 
+import { sectionOffset } from './components/site-header.js';
+
 const site = {
   email: 'raminorujovv@gmail.com',
   cvUrl: 'assets/images/Ramin-Orujov-CV.pdf',
@@ -14,23 +16,26 @@ const mailto = `mailto:${site.email}`;
 // on one screen; tall desktop screens keep the original sizes. Matches styles.css.
 const isPhone = window.matchMedia('(max-width: 809.98px)').matches;
 const isShortScreen = window.innerHeight < 760;
-// The rail holds six icons; on phones they are sized so the rail is no taller than
-// it was with five, which keeps the whole hero on one screen.
-const socialRailProps = isPhone && window.innerHeight < 720
-  ? { size: 30, iconSize: 14, gap: 6 }
-  : isPhone
-    ? { size: 34, iconSize: 16, gap: 7 }
-    : isShortScreen
-      ? { size: 40, iconSize: 18, gap: 10 }
-      : {};
 const heroButtonPadding = isPhone || isShortScreen ? { padding: '20px 50px' } : {};
 
 /** Component modules and the props each one is mounted with. */
 const components = [
-  { name: 'brand', load: () => import('./components/brand.js'), fn: 'mountBrand', afterSplash: true },
+  { name: 'site-header', load: () => import('./components/site-header.js'), fn: 'mountSiteHeader' },
+  {
+    name: 'menu-talk',
+    load: () => import('./components/gradient-button.js'),
+    fn: 'mountGradientButton',
+    props: { label: "Let's Talk", link: mailto, padding: '20px 12px' },
+  },
+  {
+    name: 'menu-cv',
+    load: () => import('./components/glass-button.js'),
+    fn: 'mountGlassButton',
+    props: { label: 'Download CV', link: site.cvUrl, download: true, padding: '20px 12px' },
+  },
+  { name: 'brand', load: () => import('./components/brand.js'), fn: 'mountBrand', props: { link: '#top' }, afterSplash: true },
   { name: 'particles', load: () => import('./components/particles.js'), fn: 'mountParticles' },
   { name: 'cursor', load: () => import('./components/cursor.js'), fn: 'mountCursor', fineOnly: true },
-  { name: 'social-rail', load: () => import('./components/social-rail.js'), fn: 'mountSocialRail', props: socialRailProps },
   {
     name: 'lets-talk',
     load: () => import('./components/gradient-button.js'),
@@ -51,7 +56,7 @@ const components = [
     name: 'cta',
     load: () => import('./components/cta.js'),
     fn: 'mountCta',
-    props: { ctaLink: mailto, paddingTablet: '60px 24px', paddingPhone: '40px 24px' },
+    props: { ctaLink: mailto },
   },
   {
     name: 'sticky-cta',
@@ -117,14 +122,23 @@ function initSmoothScroll() {
   };
   requestAnimationFrame(raf);
 
-  // Smooth in-page anchor links
+  // The phone menu covers the screen: no scrolling behind it.
+  window.addEventListener('sitemenu', (event) => {
+    if (event.detail.open) lenis.stop();
+    else lenis.start();
+  });
+
+  // Smooth in-page anchor links. Sections stop a little below the fixed header;
+  // the logo ("#top") goes all the way up.
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;
-    const target = document.querySelector(link.getAttribute('href'));
+    const hash = link.getAttribute('href');
+    const target = document.querySelector(hash);
     if (!target) return;
     event.preventDefault();
-    lenis.scrollTo(target);
+    if (hash === '#top') lenis.scrollTo(0);
+    else lenis.scrollTo(target, { offset: -sectionOffset(target) });
   });
 }
 
