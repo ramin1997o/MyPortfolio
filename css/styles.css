@@ -397,6 +397,7 @@ html.is-menu-open { overflow: hidden; }
 .section--about { align-items: center; }
 
 .section--cta {
+  container-type: inline-size; /* .contact__title scales with this width */
   width: 100%;
   padding: 0 var(--gutter);
 }
@@ -410,13 +411,15 @@ html.is-menu-open { overflow: hidden; }
   background: var(--accent);
   color: #fff;
 }
+/* Same type as the other section headings (headingFont in services.js, experience.js and
+   projects.js): 48px bold, scaled down with the section's width to 74% at the smallest. */
 .contact__title {
-  max-width: 18em;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 4.6vw, 68px);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -.03em;
+  max-width: 20em;
+  font-family: var(--font-sans);
+  font-size: clamp(35.52px, 4cqw, 48px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 .contact__actions {
   display: flex;
