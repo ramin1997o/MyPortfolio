@@ -32,7 +32,7 @@ const ITEMS = [
   },
   {
     title: "Product Analytics",
-    text: "More analytics makes good UX reason",
+    text: "Better analytics lead to better UX decisions.",
     tags: "Hotjar, Google Analytics",
   },
 ];
