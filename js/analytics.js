@@ -58,7 +58,7 @@ if (CLARITY_ID && !LOCAL) {
 
 /* ---------- clicks ---------- */
 const SOCIAL = [
-  [/linkedin\.com/i, 'linkedin'], [/behance\.net/i, 'behance'], [/t\.me|telegram/i, 'telegram'],
+  [/linkedin\.com/i, 'linkedin'], [/behance\.net/i, 'behance'], [/github\.com/i, 'github'], [/t\.me|telegram/i, 'telegram'],
   [/wa\.me|whatsapp/i, 'whatsapp'], [/^tel:/i, 'call'],
 ];
 // Which part of the page a click came from, by the component it sits in.

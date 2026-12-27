@@ -1,6 +1,7 @@
 /*
  * Social rail: a vertical frosted-glass pill holding round glass icon buttons
- * (LinkedIn, Behance, Telegram, Call). Vanilla port of the Framer code component.
+ * (LinkedIn, Behance, GitHub, Telegram, WhatsApp, Call). Vanilla port of the Framer
+ * code component.
  * Each button pops in when scrolled into view, squashes/stretches toward the
  * pointer on a spring, fills with a neon gradient + spinning conic ring on hover,
  * shows a glass label pill, and sprays dust particles on a small canvas.
@@ -11,7 +12,7 @@ const CANVAS_PAD = 26; // particle canvas overflow around each button (px)
 const SPRING_EASE = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 const RING_WIDTH = 1.5;
 
-const LABELS = { linkedin: 'LinkedIn', behance: 'Behance', telegram: 'Telegram', whatsapp: 'WhatsApp', call: 'Call' };
+const LABELS = { linkedin: 'LinkedIn', behance: 'Behance', github: 'GitHub', telegram: 'Telegram', whatsapp: 'WhatsApp', call: 'Call' };
 
 // Icon shapes (24x24 viewBox), kept exactly as in the original.
 const ICONS = {
@@ -24,6 +25,10 @@ const ICONS = {
     ['path', { 'fill-rule': 'evenodd', d: 'M2 6h5.6c2.3 0 3.8 1.1 3.8 3 0 1.2-.6 2.1-1.7 2.5 1.5.4 2.3 1.5 2.3 3 0 2.3-1.8 3.5-4.3 3.5H2zm2.7 2.3v2.6h2.5c.9 0 1.5-.5 1.5-1.3s-.6-1.3-1.5-1.3zm0 4.8v2.9h2.8c1 0 1.7-.5 1.7-1.5s-.7-1.4-1.7-1.4z' }],
     ['path', { 'fill-rule': 'evenodd', d: 'M17.9 9.4c-2.5 0-4.2 1.8-4.2 4.4 0 2.7 1.7 4.4 4.3 4.4 2 0 3.4-1 3.9-2.7h-2.3c-.2.5-.8.9-1.5.9-1.1 0-1.8-.7-1.9-1.9h5.8c.2-3-1.5-5.1-4.1-5.1zm-1.6 3.5c.1-1 .7-1.6 1.6-1.6s1.5.6 1.5 1.6z' }],
     ['rect', { x: '15', y: '6.5', width: '5.6', height: '1.5', rx: '0.4' }],
+  ],
+  // GitHub mark; it fills the whole 24px box, so it is scaled down to sit like the others.
+  github: [
+    ['path', { transform: 'translate(1.6 1.6) scale(0.867)', d: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12' }],
   ],
   telegram: [
     ['path', { d: 'M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.5c.2.6.4.9 1 .9.4 0 .7-.2 1-.5l2.4-2.3 4.8 3.6c.9.5 1.5.2 1.8-.8l3.2-15.1c.3-1.4-.5-2-1.4-1.6zM9.3 13.6l8.9-5.6c.4-.3.8-.1.5.2l-7.4 6.7-.3 3.4z' }],
@@ -54,6 +59,7 @@ function toHref(kind, value) {
 export const SOCIAL_RAIL_DEFAULTS = {
   linkedin: 'https://www.linkedin.com/in/ramin-orujov-406346218/',
   behance: 'https://www.behance.net/raminorucov',
+  github: 'https://github.com/ramin1997o',
   telegram: '@Ramin9779',
   whatsapp: '+994 50 770 35 22',
   phone: '+994 50 770 35 22',
@@ -92,6 +98,7 @@ export function mountSocialRail(root, props = {}) {
   const items = [
     ['linkedin', p.linkedin],
     ['behance', p.behance],
+    ['github', p.github],
     ['telegram', p.telegram],
     ['whatsapp', p.whatsapp],
     ['call', p.phone],

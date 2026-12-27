@@ -14,11 +14,15 @@ const mailto = `mailto:${site.email}`;
 // on one screen; tall desktop screens keep the original sizes. Matches styles.css.
 const isPhone = window.matchMedia('(max-width: 809.98px)').matches;
 const isShortScreen = window.innerHeight < 760;
+// The rail holds six icons; on phones they are sized so the rail is no taller than
+// it was with five, which keeps the whole hero on one screen.
 const socialRailProps = isPhone && window.innerHeight < 720
-  ? { size: 36, iconSize: 16, gap: 8 }
-  : isPhone || isShortScreen
-    ? { size: 40, iconSize: 18, gap: 10 }
-    : {};
+  ? { size: 30, iconSize: 14, gap: 6 }
+  : isPhone
+    ? { size: 34, iconSize: 16, gap: 7 }
+    : isShortScreen
+      ? { size: 40, iconSize: 18, gap: 10 }
+      : {};
 const heroButtonPadding = isPhone || isShortScreen ? { padding: '20px 50px' } : {};
 
 /** Component modules and the props each one is mounted with. */

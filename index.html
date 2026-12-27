@@ -121,8 +121,10 @@
     </footer>
   </div>
 
-  <!-- Floating "Let's Talk / Download CV" bar; appears after scrolling past the hero -->
-  <div data-mount="sticky-cta"></div>
+  <!-- Floating "Let's Talk / Download CV" bar; appears after scrolling past the hero.
+       The class is set here (not only by the script) so the bar is hidden from the
+       first paint and never flashes in while the page loads. -->
+  <div class="sticky-cta" data-mount="sticky-cta"></div>
 
   <!-- Custom cursor layer -->
   <div data-mount="cursor" aria-hidden="true"></div>
