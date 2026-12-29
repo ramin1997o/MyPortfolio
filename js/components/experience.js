@@ -243,7 +243,9 @@ function createRow(item, index, isLast, p, uid) {
         } else {
             css(inner, {
                 display: 'grid',
-                gridTemplateColumns: p.showIndex ? '52px minmax(0, 1.25fr) minmax(0, 1fr) auto' : 'minmax(0, 1.25fr) minmax(0, 1fr) auto',
+                // Every row is its own grid: the period needs one shared width ("09.2022 — 01.2023"
+                // fits in 10em), or a shorter one ("… — Present") shifts its row's other columns.
+                gridTemplateColumns: `${p.showIndex ? '52px ' : ''}minmax(0, 1.25fr) minmax(0, 1fr) minmax(10em, auto)`,
                 alignItems: 'center', columnGap: 24,
             });
             if (indexEl) inner.appendChild(indexEl);

@@ -89,8 +89,8 @@ const DEFAULTS = {
   titleFont: DEFAULT_FONT,
   subtitleFont: DEFAULT_FONT,
   titleColor: '#fff',
-  subtitleColor: 'rgba(255, 255, 255, 0.72)',
-  captionTint: 'rgba(20, 22, 40, 0.35)',
+  subtitleColor: 'rgba(255, 255, 255, 0.85)',
+  captionTint: 'rgba(20, 22, 40, 0.62)', // dark enough for the text over light screenshots
   borderColor: 'rgba(255, 255, 255, 0.45)',
   blur: 16,
   borderRadius: 24,
@@ -348,7 +348,7 @@ function createCard(project, index, animate, p) {
   titleEl.textContent = project.title || '';
   text.append(titleEl);
   if (project.subtitle) {
-    const subEl = el('div', { ...subtitleFont, color: subtitleColor, margin: '3px 0 0', ...truncate });
+    const subEl = el('div', { ...subtitleFont, color: subtitleColor, margin: '1px 0 0', lineHeight: 1.25, textWrap: 'balance' });
     subEl.textContent = project.subtitle;
     text.append(subEl);
   }
@@ -392,6 +392,14 @@ function createCard(project, index, animate, p) {
   };
 
   const cleanups = [];
+
+  // Keyboard focus ring, same as the buttons' (shared/fx.js).
+  card.addEventListener('focus', () => {
+    if (!card.matches(':focus-visible')) return;
+    card.style.outline = '2px solid rgba(255,255,255,0.9)';
+    card.style.outlineOffset = '3px';
+  });
+  card.addEventListener('blur', () => { card.style.outline = 'none'; });
 
   if (animate) {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
