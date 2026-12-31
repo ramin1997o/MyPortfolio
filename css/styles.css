@@ -78,6 +78,8 @@ a { color: inherit; }
   transition: top .2s;
 }
 .skip-link:focus { top: 16px; }
+/* Sections take focus only after an in-page link was used (main.js); no ring needed. */
+main:focus, section:focus { outline: none; }
 
 /* ---------- Site header ----------
    Fixed bar: logo on the left, section links on the right. Transparent over the

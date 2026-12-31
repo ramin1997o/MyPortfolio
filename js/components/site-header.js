@@ -3,7 +3,8 @@
  * static in index.html; this adds:
  *   - `.is-scrolled` once the page has moved, so the bar gets its glass background;
  *   - the phone menu, which covers the whole screen (open/close, Escape, closing
- *     after a link is used); while it is open the page behind does not scroll;
+ *     after a link is used); while it is open the page behind does not scroll
+ *     and cannot be focused (the sticky bar handles the latter itself);
  *   - marking the link of the section currently on screen with aria-current.
  *
  * Scrolling to a section is handled by the page's anchor handling (main.js) and,
@@ -41,8 +42,10 @@ export function mountSiteHeader(root) {
 
   // ---- phone menu -------------------------------------------------------------
   let open = false;
+  const behind = document.querySelectorAll('.skip-link, .page');
   const setOpen = (next) => {
     open = next;
+    behind.forEach((el) => { el.inert = open; });
     root.classList.toggle('is-open', open);
     toggle?.setAttribute('aria-expanded', String(open));
     toggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
@@ -53,7 +56,7 @@ export function mountSiteHeader(root) {
   setOpen(false);
 
   if (toggle) on(toggle, 'click', () => setOpen(!open));
-  on(nav, 'click', (event) => {
+  on(root, 'click', (event) => {
     if (event.target.closest('a')) setOpen(false);
   });
   on(document, 'keydown', (event) => {

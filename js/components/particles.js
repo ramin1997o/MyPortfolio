@@ -6,6 +6,7 @@
  * Usage: const cleanup = mountParticles(rootEl, { colorA: '#00A8FF' });
  * The root must be positioned (relative/absolute) and sized; the canvas
  * fills it with position:absolute; inset:0.
+ * With "reduce motion" on, it draws the dots once as a still picture.
  */
 
 const DEFAULTS = {
@@ -106,6 +107,7 @@ export function mountParticles(root, props = {}) {
   }
 
   const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -155,7 +157,10 @@ export function mountParticles(root, props = {}) {
     seedParticles();
   };
 
-  const resizeObserver = new ResizeObserver(resize);
+  const resizeObserver = new ResizeObserver(() => {
+    resize();
+    if (still) syncLoop(); // resizing clears the canvas and no loop is there to redraw it
+  });
   resizeObserver.observe(canvas);
   resize();
 
@@ -207,12 +212,14 @@ export function mountParticles(root, props = {}) {
   const onLeave = () => { pointer.active = false; };
 
   const passive = { passive: true };
-  window.addEventListener('pointermove', onPointerMove, passive);
-  window.addEventListener('touchstart', onTouch, passive);
-  window.addEventListener('touchmove', onTouch, passive);
-  window.addEventListener('touchend', onLeave, passive);
-  window.addEventListener('touchcancel', onLeave, passive);
-  document.documentElement.addEventListener('mouseleave', onLeave);
+  if (!still) {
+    window.addEventListener('pointermove', onPointerMove, passive);
+    window.addEventListener('touchstart', onTouch, passive);
+    window.addEventListener('touchmove', onTouch, passive);
+    window.addEventListener('touchend', onLeave, passive);
+    window.addEventListener('touchcancel', onLeave, passive);
+    document.documentElement.addEventListener('mouseleave', onLeave);
+  }
 
   // Per-frame heat decay; longer trail => slower decay.
   const heatDecay = 1 - 0.014 / Math.max(0.2, trail);
@@ -236,7 +243,7 @@ export function mountParticles(root, props = {}) {
   const frame = () => {
     rafId = 0;
     if (!running || !visible || document.hidden) return;
-    rafId = requestAnimationFrame(frame);
+    if (!still) rafId = requestAnimationFrame(frame);
     if (width === 0) return;
 
     const now = performance.now();
@@ -248,7 +255,7 @@ export function mountParticles(root, props = {}) {
       targetY = pointer.y;
       const idleAfter = pointer.type === 'touch' ? 600 : 120;
       targetInfl = now - pointer.lastMove > idleAfter ? 0.5 : 1;
-    } else if (ambient) {
+    } else if (ambient && !still) {
       targetX = width * (0.5 + 0.34 * Math.sin(now * 42e-5));
       targetY = height * (0.5 + 0.3 * Math.sin(now * 31e-5 + 1.3));
       targetInfl = 0.4;

@@ -137,8 +137,17 @@ function initSmoothScroll() {
     const target = document.querySelector(hash);
     if (!target) return;
     event.preventDefault();
-    if (hash === '#top') lenis.scrollTo(0);
-    else lenis.scrollTo(target, { offset: -sectionOffset(target) });
+    if (hash === '#top') {
+      lenis.scrollTo(0);
+      return;
+    }
+    lenis.scrollTo(target, { offset: -sectionOffset(target) });
+    // What the browser would have done itself: put the section in the address bar and
+    // continue keyboard / screen reader navigation from there.
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+    target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
   });
 }
 
@@ -196,9 +205,22 @@ function syncHeroBackground() {
   new ResizeObserver(update).observe(hero);
 }
 
+/**
+ * Opened through a link to a section (raminux.com/#work): the browser jumps there before
+ * the sections above have their content, so go to the right place once they do. Reload and
+ * Back keep the scroll position the browser restores.
+ */
+function jumpToLinkedSection() {
+  const [entry] = performance.getEntriesByType('navigation');
+  if (entry && entry.type !== 'navigate') return;
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target?.matches('section')) return;
+  window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - sectionOffset(target));
+}
+
 splitText();
 syncHeroBackground();
-mountComponents((c) => !c.afterSplash);
+mountComponents((c) => !c.afterSplash).then(jumpToLinkedSection);
 
 // Wait for fonts so the text animation does not reflow mid-way.
 const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();

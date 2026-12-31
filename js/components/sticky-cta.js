@@ -60,14 +60,18 @@ export function mountStickyCta(root, props = {}) {
   // ---- visibility ---------------------------------------------------------------
   let pastHero = false;
   let atEnd = false;
+  let menuOpen = false; // the phone menu covers the bar
 
   const render = () => {
     const visible = pastHero && !atEnd;
     root.classList.toggle('is-visible', visible);
     // Keep the hidden bar out of the tab order and away from screen readers.
-    root.inert = !visible;
+    root.inert = !visible || menuOpen;
   };
   render();
+
+  const onMenu = (event) => { menuOpen = event.detail.open; render(); };
+  window.addEventListener('sitemenu', onMenu);
 
   const observers = [];
   const observe = (selector, options, onEntry) => {
@@ -95,6 +99,7 @@ export function mountStickyCta(root, props = {}) {
 
   return () => {
     observers.forEach((io) => io.disconnect());
+    window.removeEventListener('sitemenu', onMenu);
     unmountTalk?.();
     unmountCv?.();
     root.replaceChildren();
